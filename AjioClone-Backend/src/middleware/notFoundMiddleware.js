@@ -1,0 +1,9 @@
+const { sendError } = require('../utils/responseHandler');
+
+const notFoundMiddleware = (req, res, next) => {
+  const error = new Error(`Not Found - ${req.originalUrl}`);
+  error.statusCode = 404;
+  next(error);
+};
+
+module.exports = notFoundMiddleware;

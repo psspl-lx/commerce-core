@@ -1,0 +1,97 @@
+import axios from 'axios';
+import { API_BASE_URL, API_TIMEOUT, AUTH_TOKEN_KEY } from '../utils/constants';
+
+/**
+ * Axios instance pre-configured for the CommerceCore API.
+ *
+ * Base URL is sourced exclusively from the VITE_API_BASE_URL environment variable
+ * (falls back to localhost for local development only).
+ *
+ * All outbound requests automatically include the JWT Authorization header
+ * when a token is present in localStorage.
+ */
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: API_TIMEOUT,
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
+});
+
+// ─── Request Interceptor ─────────────────────────────────────────────────────
+// Attaches the auth token to every outbound request if available.
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+// ─── Response Interceptor ────────────────────────────────────────────────────
+// Handles global error scenarios (401 unauthenticated, network errors, etc.)
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const { response } = error;
+
+    if (!response) {
+      // Network error — no response received from server
+      return Promise.reject(new Error('Network error. Please check your connection.'));
+    }
+
+    switch (response.status) {
+      case 401:
+        // Token expired or invalid — clear local auth state and redirect
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        // Avoid circular dependency: dispatch event instead of calling AuthContext directly
+        window.dispatchEvent(new CustomEvent('commercecore:auth:unauthorized'));
+        break;
+
+      case 403:
+        console.warn('[API] Forbidden: insufficient permissions.');
+        break;
+
+      case 404:
+        console.warn('[API] Resource not found:', response.config?.url);
+        break;
+
+      case 422:
+        console.warn('[API] Validation error:', response.data);
+        break;
+
+      case 500:
+        console.error('[API] Internal server error:', response.data);
+        break;
+
+      default:
+        console.error(`[API] Unexpected error ${response.status}:`, response.data);
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+// ─── Convenience Helpers ─────────────────────────────────────────────────────
+// These thin wrappers make the API surface explicit and easy to mock in tests.
+
+export const apiGet = (url, params = {}, config = {}) =>
+  api.get(url, { params, ...config });
+
+export const apiPost = (url, data = {}, config = {}) =>
+  api.post(url, data, config);
+
+export const apiPut = (url, data = {}, config = {}) =>
+  api.put(url, data, config);
+
+export const apiPatch = (url, data = {}, config = {}) =>
+  api.patch(url, data, config);
+
+export const apiDelete = (url, config = {}) =>
+  api.delete(url, config);
+
+export default api;
