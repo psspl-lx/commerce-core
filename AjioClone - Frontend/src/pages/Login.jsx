@@ -93,8 +93,13 @@ function Login() {
     e.preventDefault();
     setMobileError('');
 
+    // Bug fix #1 + #2: strict validation — 10 digits, starts with 6-9
     if (!mobile || mobile.length < 10) {
-      setMobileError('Please enter a valid Mobile Number.');
+      setMobileError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!/^[6-9]/.test(mobile)) {
+      setMobileError('Mobile number must start with 6, 7, 8 or 9.');
       return;
     }
 
@@ -153,9 +158,22 @@ function Login() {
       return;
     }
 
+    // Bug fix #4: Dev OTP short-circuits BEFORE any API call
+    if (import.meta.env.DEV && otp === DEV_OTP) {
+      const devUser = {
+        id: 'dev-user',
+        name: name.trim() || 'User',
+        mobile_number: mobile,
+        gender: gender || null,
+        email: email.trim() || null,
+      };
+      login({ user: devUser, token: 'dev-token-bypass' });
+      navigate(redirectTo, { replace: true });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      // Pass profile data for new users so backend can create the account correctly
       const payload = {
         mobile_number: mobile,
         otp,
@@ -245,6 +263,7 @@ function Login() {
                     inputMode="numeric"
                     autoComplete="tel"
                     autoFocus
+                    maxLength={10}
                     value={mobile}
                     onChange={(e) =>
                       setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
@@ -497,10 +516,12 @@ function Login() {
                 </button>
               </form>
 
-              {/* Dev hint */}
-              <p style={{ marginTop: '16px', fontSize: '11px', color: '#aaa', textAlign: 'center' }}>
-                Dev mode: use OTP <strong>{DEV_OTP}</strong> to bypass
-              </p>
+              {/* Bug fix #3: Dev hint only shown in development mode */}
+              {import.meta.env.DEV && (
+                <p style={{ marginTop: '16px', fontSize: '11px', color: '#aaa', textAlign: 'center' }}>
+                  Dev mode: use OTP <strong>{DEV_OTP}</strong> to bypass
+                </p>
+              )}
             </>
           )}
 

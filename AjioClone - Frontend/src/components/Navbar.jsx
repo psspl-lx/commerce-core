@@ -20,7 +20,7 @@ function Navbar() {
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
-    navigate(ROUTES.LOGIN);
+    navigate(ROUTES.HOME, { replace: true });
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -29,15 +29,45 @@ function Navbar() {
     <>
       {/* ── Row 1: Top Announcement Bar ───────────────────────────────── */}
       <div className="navbar-topbar" role="complementary" aria-label="Site utilities">
-        <Link to={ROUTES.LOGIN} className="navbar-topbar__link" id="topbar-signin-link">
-          Sign In / Join {APP_NAME}
-        </Link>
-        <span className="navbar-topbar__divider" aria-hidden="true" />
-        <span className="navbar-topbar__link">Customer Care</span>
-        <span className="navbar-topbar__divider" aria-hidden="true" />
-        <Link to={ROUTES.PRODUCTS} className="navbar-topbar__cta" id="topbar-premium-link">
-          Visit {APP_NAME} Luxe
-        </Link>
+        {isAuthenticated ? (
+          /* ── Post-login topbar: Alex | My Account | Sign Out | Customer Care | Visit LUXE ── */
+          <>
+            <span className="navbar-topbar__link navbar-topbar__username">
+              {user?.name?.split(' ')[0] || 'My Account'}
+            </span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__link" id="topbar-myaccount-link">
+              My Account
+            </Link>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <button
+              className="navbar-topbar__link navbar-topbar__signout-btn"
+              onClick={handleLogout}
+              id="topbar-signout-btn"
+            >
+              Sign Out
+            </button>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <span className="navbar-topbar__link">Customer Care</span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__cta" id="topbar-premium-link">
+              Visit {APP_NAME} Luxe
+            </Link>
+          </>
+        ) : (
+          /* ── Pre-login topbar ── */
+          <>
+            <Link to={ROUTES.LOGIN} className="navbar-topbar__link" id="topbar-signin-link">
+              Sign In / Join {APP_NAME}
+            </Link>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <span className="navbar-topbar__link">Customer Care</span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__cta" id="topbar-premium-link">
+              Visit {APP_NAME} Luxe
+            </Link>
+          </>
+        )}
       </div>
 
       {/* ── Row 2: Main Navbar ─────────────────────────────────────────── */}
@@ -114,7 +144,7 @@ function Navbar() {
               <span className="navbar__icon-label">Bag</span>
             </Link>
 
-            {/* Auth */}
+            {/* Auth — icon button (user avatar + dropdown) */}
             {isAuthenticated ? (
               <div className="navbar__user">
                 <button className="navbar__user-btn" id="navbar-user-btn" aria-label="My Account" aria-haspopup="true">
@@ -129,8 +159,17 @@ function Navbar() {
                     <span className="navbar__user-mobile">{user?.mobile_number || user?.email}</span>
                   </div>
                   <hr className="navbar__divider" />
-                  <button
+                  <Link
+                    to={ROUTES.PRODUCTS}
                     className="navbar__dropdown-item"
+                    role="menuitem"
+                    id="navbar-myaccount-link"
+                  >
+                    My Account
+                  </Link>
+                  <hr className="navbar__divider" />
+                  <button
+                    className="navbar__dropdown-item navbar__dropdown-signout"
                     id="navbar-logout-btn"
                     onClick={handleLogout}
                     role="menuitem"
@@ -156,6 +195,7 @@ function Navbar() {
           </div>
         </div>
       </header>
+
 
       {/* ── Mobile Drawer ─────────────────────────────────────────── */}
       {menuOpen && (

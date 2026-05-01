@@ -32,6 +32,22 @@
 }
 .navbar-topbar__link:hover { opacity: 1; }
 
+/* Username in topbar — slightly bolder than other links */
+.navbar-topbar__username {
+  font-weight: var(--font-weight-semibold);
+  opacity: 1;
+}
+
+/* Sign Out as a <button> inside the topbar — resets button defaults */
+.navbar-topbar__signout-btn {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .navbar-topbar__divider {
   width: 1px;
   height: 12px;
@@ -348,6 +364,15 @@
 .navbar__dropdown-item:hover {
   background-color: var(--color-surface-raised);
   color: var(--color-primary);
+}
+
+/* Sign Out item — red to distinguish from nav links */
+.navbar__dropdown-signout {
+  color: var(--color-error, #cc0000) !important;
+}
+.navbar__dropdown-signout:hover {
+  color: var(--color-error, #cc0000) !important;
+  background-color: #fff5f5;
 }
 
 .navbar__divider {

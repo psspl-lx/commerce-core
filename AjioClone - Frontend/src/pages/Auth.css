@@ -183,6 +183,8 @@
 
 .auth-field__input:focus {
   border-bottom-color: #866528; /* Ajio olive gold */
+  outline: none;
+  box-shadow: none;
 }
 
 .auth-field__input--error {
