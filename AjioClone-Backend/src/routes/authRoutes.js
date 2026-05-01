@@ -2,8 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 
-// Define auth routes here
-// router.post('/register', authController.register);
-// router.post('/login', authController.login);
+router.post('/request-otp', authController.requestOtp);
+router.post('/verify-otp', authController.verifyOtp);
 
 module.exports = router;

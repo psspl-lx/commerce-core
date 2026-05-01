@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
-import { validateLoginForm, isFormValid } from '../utils/validators';
+import { authRequestOtp, authVerifyOtp } from '../services/api';
 import { ROUTES, APP_NAME } from '../utils/constants';
 import './Auth.css';
 
 /**
  * Login Page
  *
- * Placeholder login form. Form validation is fully wired.
- * API integration: replace the TODO block with a real auth service call.
+ * Provides a UI to authenticate users using Mobile Number + OTP.
  */
 function Login() {
   const { login } = useAuth();
@@ -18,137 +17,155 @@ function Login() {
 
   const redirectTo = location.state?.from?.pathname || ROUTES.PRODUCTS;
 
-  const [fields, setFields] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
+  const [step, setStep] = useState(1); // 1: Mobile, 2: OTP
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [otp, setOtp] = useState('');
+  
+  const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [serverError, setServerError] = useState('');
+  const [serverMessage, setServerMessage] = useState('');
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFields((prev) => ({ ...prev, [name]: value }));
-    // Clear field-level error on change
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
-  };
-
-  const handleSubmit = async (e) => {
+  const handleRequestOtp = async (e) => {
     e.preventDefault();
-    setServerError('');
+    setError('');
+    setServerMessage('');
 
-    const validationErrors = validateLoginForm(fields);
-    if (!isFormValid(validationErrors)) {
-      setErrors(validationErrors);
+    if (!mobileNumber || mobileNumber.length < 10) {
+      setError('Please enter a valid 10-digit mobile number.');
       return;
     }
 
     setIsSubmitting(true);
-
     try {
-      // ─── TODO: Replace with real API call ────────────────────────
-      // const response = await authService.login(fields);
-      // login({ user: response.data.user, token: response.data.token });
-      // ─────────────────────────────────────────────────────────────
+      const response = await authRequestOtp({ mobile_number: mobileNumber });
+      setServerMessage(`OTP sent successfully! (Dev OTP: ${response.data.otp})`);
+      setStep(2);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to request OTP. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-      // Placeholder: simulate successful login for routing demo
-      login({
-        user: { id: '1', name: 'Demo User', email: fields.email },
-        token: 'demo-token-placeholder',
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setServerMessage('');
+
+    if (!otp || otp.length < 4) {
+      setError('Please enter a valid OTP.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await authVerifyOtp({ mobile_number: mobileNumber, otp });
+      
+      login({ 
+        user: response.data.data.user, 
+        token: response.data.data.token 
       });
 
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setServerError(
-        err?.response?.data?.message || 'Login failed. Please try again.',
-      );
+      setError(err?.response?.data?.message || 'Invalid OTP. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <main className="auth-page page-wrapper">
-      <div className="auth-card card">
-        <div className="auth-card__header">
-          <Link to={ROUTES.HOME} className="auth-card__brand" aria-label="Go to homepage">
-            <span className="auth-card__brand-logo" aria-hidden="true">A</span>
-          </Link>
-          <h1 className="auth-card__title">Welcome back</h1>
-          <p className="auth-card__subtitle">Sign in to your {APP_NAME} account</p>
+    <main className="auth-page ajio-auth-page page-wrapper">
+      <div className="auth-card ajio-auth-card card">
+        <div className="auth-card__header ajio-modal-header">
+          <button 
+            className="ajio-close-btn" 
+            onClick={() => navigate(redirectTo, { replace: true })}
+            aria-label="Close"
+          >
+            ✕
+          </button>
+          <h1 className="auth-card__title">Welcome to {APP_NAME}</h1>
         </div>
 
         <div className="card-body">
-          {serverError && (
+          {error && (
             <div className="auth-alert auth-alert--error" role="alert">
-              {serverError}
+              {error}
+            </div>
+          )}
+          {serverMessage && step === 2 && (
+            <div className="auth-alert auth-alert--success" role="alert" style={{ backgroundColor: '#d4edda', color: '#155724', padding: '10px', borderRadius: '4px', marginBottom: '15px' }}>
+              {serverMessage}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate id="login-form">
-            <div className="form-group">
-              <label htmlFor="login-email" className="form-label">
-                Email Address
-              </label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={fields.email}
-                onChange={handleChange}
-                placeholder="you@example.com"
-                className={`form-input${errors.email ? ' error' : ''}`}
-                aria-describedby={errors.email ? 'login-email-error' : undefined}
-                aria-invalid={!!errors.email}
-              />
-              {errors.email && (
-                <span id="login-email-error" className="form-error" role="alert">
-                  {errors.email}
-                </span>
-              )}
-            </div>
-
-            <div className="form-group">
-              <div className="auth-label-row">
-                <label htmlFor="login-password" className="form-label">
-                  Password
+          {step === 1 ? (
+            <form onSubmit={handleRequestOtp} noValidate id="login-form">
+              <div className="form-group ajio-input-group">
+                <label htmlFor="login-mobile" className="ajio-label">
+                  Enter Mobile Number *
                 </label>
-                <Link to="#" className="auth-forgot-link">
-                  Forgot password?
-                </Link>
+                <input
+                  id="login-mobile"
+                  name="mobile"
+                  type="tel"
+                  autoComplete="tel"
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  className={`ajio-input${error ? ' error' : ''}`}
+                  aria-invalid={!!error}
+                  placeholder="10 digit mobile number"
+                />
               </div>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={fields.password}
-                onChange={handleChange}
-                placeholder="••••••••"
-                className={`form-input${errors.password ? ' error' : ''}`}
-                aria-describedby={errors.password ? 'login-password-error' : undefined}
-                aria-invalid={!!errors.password}
-              />
-              {errors.password && (
-                <span id="login-password-error" className="form-error" role="alert">
-                  {errors.password}
-                </span>
-              )}
-            </div>
 
-            <button
-              id="login-submit-btn"
-              type="submit"
-              className="btn btn-primary btn-block btn-lg"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Signing in…' : 'Sign In'}
-            </button>
-          </form>
+              <button
+                id="login-submit-btn"
+                type="submit"
+                className="ajio-submit-btn"
+                disabled={isSubmitting || mobileNumber.length < 10}
+              >
+                {isSubmitting ? 'PLEASE WAIT...' : 'CONTINUE'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} noValidate id="otp-form">
+               <div className="form-group ajio-input-group">
+                <label htmlFor="login-otp" className="ajio-label">
+                  Enter OTP sent to {mobileNumber} *
+                </label>
+                <input
+                  id="login-otp"
+                  name="otp"
+                  type="text"
+                  autoComplete="one-time-code"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  className={`ajio-input${error ? ' error' : ''}`}
+                  aria-invalid={!!error}
+                  placeholder="4 digit OTP"
+                />
+              </div>
 
-          <p className="auth-redirect">
-            Don&apos;t have an account?{' '}
-            <Link to={ROUTES.REGISTER} id="login-register-link">
-              Create one free
-            </Link>
+              <button
+                id="otp-submit-btn"
+                type="submit"
+                className="ajio-submit-btn"
+                disabled={isSubmitting || otp.length < 4}
+              >
+                {isSubmitting ? 'VERIFYING...' : 'START SHOPPING'}
+              </button>
+              
+              <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                 <button type="button" onClick={() => setStep(1)} style={{ background: 'none', border: 'none', color: '#866528', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}>
+                    Change Mobile Number
+                 </button>
+              </div>
+            </form>
+          )}
+
+          <p className="ajio-terms">
+            By Signing In, I agree to <span>Terms & Conditions</span> and <span>Privacy Policy</span>
           </p>
         </div>
       </div>

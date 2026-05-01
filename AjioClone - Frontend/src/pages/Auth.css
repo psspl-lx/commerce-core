@@ -124,3 +124,129 @@
     padding: var(--space-6) var(--space-4) var(--space-4);
   }
 }
+
+/* ─── Ajio Specific Login Styles ─────────────────────────────────────── */
+
+.ajio-auth-page {
+  background-color: rgba(0, 0, 0, 0.5); /* Dimmed background overlay */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000; /* Ensure it floats above nav */
+  padding: 0;
+}
+
+.ajio-auth-card {
+  border-radius: 0;
+  height: 100vh;
+  width: 420px;
+  max-width: 100%;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+  background-color: #f4f4f4; /* Light off-white */
+  border: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: auto;
+  min-height: 500px;
+  max-height: 90vh;
+}
+
+.ajio-modal-header {
+  background: transparent;
+  border-bottom: none;
+  padding: 3rem 2rem 1rem;
+  text-align: left;
+  position: relative;
+}
+
+.ajio-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  color: #333;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.ajio-modal-header h1 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.ajio-input-group {
+  margin-bottom: 2rem;
+}
+
+.ajio-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.ajio-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #ccc;
+  background: transparent;
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  color: #333;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ajio-input:focus {
+  border-bottom-color: #333;
+}
+
+.ajio-input.error {
+  border-bottom-color: #d9534f;
+}
+
+.ajio-submit-btn {
+  width: 100%;
+  background-color: #866528; /* Ajio olive/brown */
+  color: white;
+  border: none;
+  padding: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  margin-top: 1rem;
+}
+
+.ajio-submit-btn:hover {
+  background-color: #725522;
+}
+
+.ajio-submit-btn:disabled {
+  background-color: #a8946e;
+  cursor: not-allowed;
+}
+
+.ajio-terms {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: #666;
+  line-height: 1.5;
+}
+
+.ajio-terms span {
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+}
+

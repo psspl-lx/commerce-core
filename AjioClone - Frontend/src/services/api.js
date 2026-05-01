@@ -94,4 +94,9 @@ export const apiPatch = (url, data = {}, config = {}) =>
 export const apiDelete = (url, config = {}) =>
   api.delete(url, config);
 
+// ─── Auth Module ─────────────────────────────────────────────────────────────
+
+export const authRequestOtp = (data) => apiPost('/v1/auth/request-otp', data);
+export const authVerifyOtp = (data) => apiPost('/v1/auth/verify-otp', data);
+
 export default api;

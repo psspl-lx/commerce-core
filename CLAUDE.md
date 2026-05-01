@@ -177,7 +177,7 @@ src/
 
 - Routes: attach middleware + point to controller functions ONLY
 - **NEVER** write business logic or SQL in route files
-- All routes prefixed `/api/v1/`
+- All routes prefixed `/api/v1/<folder>/` (e.g., `/api/v1/auth/`, `/api/v1/products/`)
 - Protected routes MUST apply `authMiddleware` before controller
 
 ### Middleware Order in `app.js`
@@ -209,9 +209,13 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
 
 ### Schema Rules
 
-- Every table: `SERIAL PRIMARY KEY` named `id`
+- Every table MUST have these compulsory fields:
+  - `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
+  - `status VARCHAR(50) DEFAULT 'active'`
+  - `created_by UUID REFERENCES users(id)` (nullable for self-registration)
+  - `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+  - `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 - Every FK: `REFERENCES table(id)` with appropriate `ON DELETE` action
-- Timestamps: `DEFAULT CURRENT_TIMESTAMP`
 - Passwords: ONLY store `password_hash` — plain-text FORBIDDEN
 - Monetary values: `NUMERIC(10,2)`
 
@@ -219,25 +223,31 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
 
 ```sql
 CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(100) NOT NULL,
   email VARCHAR(150) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE categories (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(100) NOT NULL,
   description TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE products (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(200) NOT NULL,
   description TEXT,
-  category_id INTEGER REFERENCES categories(id),
+  category_id UUID REFERENCES categories(id),
   brand VARCHAR(100),
   actual_price NUMERIC(10,2) NOT NULL,
   offer_price NUMERIC(10,2) NOT NULL,
@@ -246,39 +256,55 @@ CREATE TABLE products (
   rating_count INTEGER DEFAULT 0,
   stock INTEGER DEFAULT 0,
   image_url TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE cart (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id),
-  quantity INTEGER NOT NULL
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id),
+  quantity INTEGER NOT NULL,
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE orders (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id),
   total_amount NUMERIC(10,2) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE order_items (
-  id SERIAL PRIMARY KEY,
-  order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id),
   quantity INTEGER NOT NULL,
-  price NUMERIC(10,2) NOT NULL
+  price NUMERIC(10,2) NOT NULL,
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE banners (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title VARCHAR(200) NOT NULL,
   image_url TEXT NOT NULL,
   redirect_url TEXT,
-  is_active BOOLEAN DEFAULT TRUE,
   display_order INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -652,4 +678,66 @@ refactor: extract auth logic to service layer
 
 ---
 
-*Last Updated: 2026-04-30 | Version: 1.2.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 3000)*
+---
+
+## 27. Design System (Ajio Theme)
+
+The CommerceCore frontend follows an **Ajio-inspired design system**. All tokens are defined in two places that must be kept in sync:
+- **CSS variables:** `src/styles/global.css` (`:root`)
+- **JS constants:** `src/utils/theme.js` (for use in JSX inline styles)
+
+### Core Design Tokens
+
+| Token | Value | Usage |
+|---|---|---|
+| `--color-primary` | `#866528` | All CTA buttons (ADD TO BAG, CONTINUE) |
+| `--color-brand` | `#2C4152` | Logo, headings, top bar, brand names |
+| `--color-accent` | `#E31837` | Prices, sale badges, active states |
+| `--color-success` | `#27AE60` | Discount %, offer price label |
+| `--color-bg` | `#F5F5F5` | Page background |
+| `--color-border` | `#EBEBEB` | All dividers and card borders |
+| `--font-body` | `'Source Sans Pro'` | All body text, labels, inputs |
+| `--font-heading` | `'Lora'` | Promotional/hero headings only |
+| `--radius-none` | `0px` | Product cards (sharp corners) |
+| `--navbar-height` | `88px` | Total height: topbar (32px) + main nav (56px) |
+
+### Component Rules
+
+- **Buttons:** Flat (no border-radius), UPPERCASE, letter-spaced, `#866528` fill.
+- **Inputs:** Bottom-border only (`border-bottom: 1px solid #ccc`), transparent background.
+- **Product Cards:** Sharp corners, 3:4 portrait image ratio, brand in ALL CAPS dark navy, price+discount row.
+- **Navbar:** Two rows — dark navy topbar (32px) + white main nav (56px) with search bar.
+
+### Reusable Components
+
+| Component | File | Description |
+|---|---|---|
+| `ProductCard` | `src/components/ProductCard.jsx` | Ajio-style product tile |
+| `Navbar` | `src/components/Navbar.jsx` | Two-row nav with topbar |
+
+### Updating the Theme
+
+1. Change the CSS variable in `src/styles/global.css`
+2. Change the matching JS constant in `src/utils/theme.js`
+3. **Never** use hard-coded color values in component files — always use CSS variables or theme constants.
+
+---
+
+## 28. Authentication Flow (Mobile OTP)
+
+The authentication uses a **Mobile Number + OTP** flow (matching Ajio):
+
+| Step | Endpoint | Description |
+|---|---|---|
+| 1 | `POST /api/v1/auth/request-otp` | Send `{ mobile_number }` → get OTP |
+| 2 | `POST /api/v1/auth/verify-otp` | Send `{ mobile_number, otp }` → get JWT |
+
+- OTP is a 4-digit code stored in server-side in-memory cache (5-minute TTL).
+- In development, the OTP is returned in the API response (`data.otp`) for easy testing.
+- New users are auto-created on first OTP verify.
+- No separate `/register` route — sign-in and sign-up are the same flow.
+
+---
+
+*Last Updated: 2026-05-01 | Version: 1.3.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5174)*
+
