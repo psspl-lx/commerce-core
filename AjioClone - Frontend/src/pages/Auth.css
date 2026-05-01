@@ -25,8 +25,8 @@
 .auth-modal {
   background-color: #ffffff;
   width: 100%;
-  max-width: 390px;
-  min-height: 460px;
+  max-width: 380px;
+  min-height: auto;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -84,7 +84,7 @@
 
 /* ── Modal Body ── */
 .auth-modal__body {
-  padding: 24px 32px 32px;
+  padding: 20px 32px 36px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -147,7 +147,7 @@
 
 /* ── Form fields ── */
 .auth-field {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   position: relative;
 }
 
@@ -311,13 +311,14 @@
 
 /* ── Buttons ── */
 
-/* Full-width primary button (CONTINUE, START SHOPPING) */
+/* Primary button (CONTINUE, START SHOPPING) — ~55% width like Ajio */
 .auth-btn-primary {
-  width: 100%;
+  width: auto;
+  min-width: 180px;
   background-color: #866528;
   color: #ffffff;
   border: none;
-  padding: 15px 20px;
+  padding: 14px 28px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -326,11 +327,11 @@
   font-family: var(--font-body);
   border-radius: 0;
   transition: background-color 0.2s ease;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .auth-btn-primary:hover:not(:disabled) {
@@ -392,21 +393,21 @@
 
 /* ── Footer Terms (Step 1 bottom) ── */
 .auth-footer-terms {
-  margin-top: 20px;
+  margin-top: 18px;
   font-size: 12px;
   color: #888888;
   line-height: 1.6;
 }
 
 .auth-footer-terms a {
-  color: #333333;
+  color: #1a6fbf;
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .auth-footer-terms a:hover {
-  color: #000000;
+  text-decoration: underline;
 }
 
 /* ── Responsive ── */

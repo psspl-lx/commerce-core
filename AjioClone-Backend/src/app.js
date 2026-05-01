@@ -13,11 +13,46 @@ const orderRoutes = require('./routes/orderRoutes');
 
 const app = express();
 
-// Middleware
+// CORS — must be registered BEFORE helmet and all routes
+// Allows all localhost ports (any Vite dev port) + production domain
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (Postman, curl, mobile)
+    if (!origin) return callback(null, true);
+    // Allow any localhost port (covers :5173, :5174, :5175, :5176, etc.)
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true);
+    }
+    // Allow production domain
+    if (/^https:\/\/(www\.)?commercecore\.in$/.test(origin)) {
+      return callback(null, true);
+    }
+    callback(new Error(`CORS policy: origin not allowed — ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 200,
+};
+
+app.use(cors(corsOptions));
+
+// Manual OPTIONS preflight handler — Express v5 compatible
+// Runs before all route matching to guarantee CORS headers on preflight
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    res.setHeader('Access-Control-Max-Age', '86400');
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 app.use(helmet());
-app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
+
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {
@@ -28,10 +63,10 @@ app.get('/api/health', (req, res) => {
 });
 
 // API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/cart', cartRoutes);
-app.use('/api/orders', orderRoutes);
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/products', productRoutes);
+app.use('/api/v1/cart', cartRoutes);
+app.use('/api/v1/orders', orderRoutes);
 
 // Error Handling Middleware
 app.use(notFoundMiddleware);
