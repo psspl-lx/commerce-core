@@ -116,22 +116,21 @@ function Navbar() {
 
           {/* Actions */}
           <div className="navbar__actions">
-            {/* Wishlist */}
+            {/* Wishlist — heart outline, no label (Ajio style) */}
             <Link to={ROUTES.PRODUCTS} className="navbar__icon-btn" aria-label="Wishlist" id="navbar-wishlist-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
-              <span className="navbar__icon-label">Wishlist</span>
             </Link>
 
-            {/* Cart / Bag */}
+            {/* Cart / Bag — no label (Ajio style) */}
             <Link
               to={ROUTES.CART}
               className="navbar__icon-btn"
               aria-label={`Bag, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
               id="navbar-cart-btn"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <path d="M16 10a4 4 0 0 1-8 0" />
@@ -141,17 +140,16 @@ function Navbar() {
                   {itemCount > 99 ? '99+' : itemCount}
                 </span>
               )}
-              <span className="navbar__icon-label">Bag</span>
             </Link>
 
-            {/* Auth — icon button (user avatar + dropdown) */}
+            {/* Auth — person SVG icon, no label (Ajio style) */}
             {isAuthenticated ? (
               <div className="navbar__user">
                 <button className="navbar__user-btn" id="navbar-user-btn" aria-label="My Account" aria-haspopup="true">
-                  <span className="navbar__user-avatar" aria-hidden="true">
-                    {user?.name?.charAt(0)?.toUpperCase() || user?.mobile_number?.slice(-2) || 'U'}
-                  </span>
-                  <span className="navbar__user-label">Account</span>
+                  <svg className="navbar__user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
                 </button>
                 <div className="navbar__user-dropdown" role="menu">
                   <div className="navbar__user-info">

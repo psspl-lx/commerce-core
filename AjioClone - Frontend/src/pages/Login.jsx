@@ -516,12 +516,7 @@ function Login() {
                 </button>
               </form>
 
-              {/* Bug fix #3: Dev hint only shown in development mode */}
-              {import.meta.env.DEV && (
-                <p style={{ marginTop: '16px', fontSize: '11px', color: '#aaa', textAlign: 'center' }}>
-                  Dev mode: use OTP <strong>{DEV_OTP}</strong> to bypass
-                </p>
-              )}
+
             </>
           )}
 

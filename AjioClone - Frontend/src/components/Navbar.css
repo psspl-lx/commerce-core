@@ -147,9 +147,9 @@
   border-bottom-color: var(--color-primary);
 }
 
-/* ── Search Bar ── */
+/* ── Search Bar — Ajio style ── */
 .navbar__search {
-  flex: 0 1 280px;
+  flex: 0 1 320px;
   position: relative;
   display: flex;
   align-items: center;
@@ -157,49 +157,50 @@
 
 .navbar__search-input {
   width: 100%;
-  height: 36px;
-  padding: 0 var(--space-3) 0 var(--space-8);
-  font-size: var(--font-size-base);
+  height: 38px;
+  padding: 0 var(--space-3) 0 36px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
-  background-color: var(--color-bg-white);
-  border: 1px solid var(--color-border-dark);
-  border-radius: var(--radius-none);
-  transition: border-color var(--transition-fast);
+  background-color: #f4f4f4;
+  border: 1px solid #e0e0e0;
+  border-radius: 2px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  outline: none;
 }
 .navbar__search-input:focus {
   border-color: var(--color-text-primary);
+  background-color: #fff;
   outline: none;
 }
 .navbar__search-input::placeholder {
-  color: var(--color-text-muted);
+  color: #888;
   font-size: var(--font-size-sm);
 }
 
 .navbar__search-icon {
   position: absolute;
-  left: var(--space-2);
-  width: 18px;
-  height: 18px;
-  color: var(--color-text-muted);
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  color: #888;
   pointer-events: none;
 }
 
-/* ── Action Icons ── */
+/* ── Action Icons — Ajio style: icon only, no label text ── */
 .navbar__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 4px;
   flex-shrink: 0;
   margin-left: var(--space-2);
 }
 
 .navbar__icon-btn {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   color: var(--color-text-brand);
   text-decoration: none;
   background: none;
@@ -207,24 +208,17 @@
   cursor: pointer;
   position: relative;
   transition: color var(--transition-fast);
-  font-size: var(--font-size-xs);
-  gap: 2px;
 }
 .navbar__icon-btn:hover { color: var(--color-primary); }
 
 .navbar__icon-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 
-.navbar__icon-label {
-  font-size: 9px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
-}
+/* Hide old label spans if any remain */
+.navbar__icon-label { display: none; }
 
 /* Cart badge */
 .navbar__cart-badge {
@@ -264,49 +258,38 @@
 }
 .navbar__sign-in:hover { color: var(--color-primary); }
 
-/* ── User Dropdown ── */
+/* ── User Button — person SVG icon, no label (Ajio style) ── */
 .navbar__user {
   position: relative;
 }
 
 .navbar__user-btn {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 0 var(--space-2);
-  gap: 2px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
   background: none;
   border: none;
   cursor: pointer;
   color: var(--color-text-brand);
-  font-size: var(--font-size-xs);
   font-family: inherit;
   transition: color var(--transition-fast);
 }
 .navbar__user-btn:hover { color: var(--color-primary); }
 
-.navbar__user-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Person SVG icon inside user button */
+.navbar__user-icon {
   width: 24px;
   height: 24px;
-  background-color: var(--color-brand);
-  color: #fff;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  border-radius: var(--radius-full);
+  flex-shrink: 0;
 }
 
-.navbar__user-label {
-  font-size: 9px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
-}
+/* Hide old avatar span/label if any remains */
+.navbar__user-avatar,
+.navbar__user-label { display: none; }
 
 .navbar__user-dropdown {
   display: none;
