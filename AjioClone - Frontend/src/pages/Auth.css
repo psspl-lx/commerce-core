@@ -1,252 +1,423 @@
-/* ─── Auth Pages (Login / Register) ─────────────────────────────────────── */
+/* ============================================================
+   Auth Modal — Ajio-style
+   Pixel-perfect replication of Ajio's login/signup modal
+   ============================================================ */
 
-.auth-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-bg);
-  min-height: 100vh; /* Override page-wrapper for full centering */
-  padding: var(--space-8) var(--space-4);
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 440px;
-  background-color: var(--color-surface);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  overflow: hidden;
-}
-
-.auth-card__header {
-  padding: var(--space-8) var(--space-8) var(--space-4);
-  text-align: center;
-  border-bottom: 1px solid var(--color-border-light);
-  background-color: var(--color-surface-raised);
-}
-
-.auth-card__brand {
-  display: inline-flex;
-  margin-bottom: var(--space-4);
-  text-decoration: none;
-}
-
-.auth-card__brand-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: #fff;
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-extrabold);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-primary);
-}
-
-.auth-card__title {
-  font-size: var(--font-size-2xl);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-2);
-}
-
-.auth-card__subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.auth-alert {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-6);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  text-align: center;
-}
-
-.auth-alert--error {
-  background-color: var(--color-error-bg);
-  color: var(--color-error);
-  border: 1px solid rgba(230, 57, 70, 0.2);
-}
-
-.auth-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.auth-forgot-link {
-  font-size: var(--font-size-xs);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.auth-forgot-link:hover {
-  color: var(--color-primary-dark);
-  text-decoration: underline;
-}
-
-.auth-redirect {
-  margin-top: var(--space-6);
-  text-align: center;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.auth-redirect a {
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.auth-redirect a:hover {
-  color: var(--color-primary-dark);
-  text-decoration: underline;
-}
-
-/* Auth forms specific tweaks */
-.auth-card .form-group:last-of-type {
-  margin-bottom: var(--space-8);
-}
-
-@media (max-width: 480px) {
-  .auth-card {
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  
-  .auth-card__header {
-    padding: var(--space-6) var(--space-4) var(--space-4);
-  }
-}
-
-/* ─── Ajio Specific Login Styles ─────────────────────────────────────── */
-
-.ajio-auth-page {
-  background-color: rgba(0, 0, 0, 0.5); /* Dimmed background overlay */
+/* ── Overlay (full-screen dim) ── */
+.auth-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1000; /* Ensure it floats above nav */
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
+  animation: overlay-fade-in 0.2s ease;
 }
 
-.ajio-auth-card {
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Modal Card ── */
+.auth-modal {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 390px;
+  min-height: 460px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: modal-slide-up 0.22s ease;
   border-radius: 0;
-  height: 100vh;
-  width: 420px;
-  max-width: 100%;
-  box-shadow: -4px 0 24px rgba(0,0,0,0.1);
-  background-color: #f4f4f4; /* Light off-white */
-  border: none;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  height: auto;
-  min-height: 500px;
-  max-height: 90vh;
 }
 
-.ajio-modal-header {
-  background: transparent;
-  border-bottom: none;
-  padding: 3rem 2rem 1rem;
-  text-align: left;
+@keyframes modal-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Modal Header (Close + Back) ── */
+.auth-modal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+  min-height: 44px;
+}
+
+.auth-modal__back-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333333;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-body);
+  transition: color var(--transition-fast);
+}
+.auth-modal__back-btn:hover { color: var(--color-primary); }
+
+.auth-modal__back-arrow {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.auth-modal__close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #333333;
+  padding: 4px 8px;
+  margin-left: auto;
+  line-height: 1;
+  font-family: var(--font-body);
+  transition: color var(--transition-fast);
+}
+.auth-modal__close-btn:hover { color: #000; }
+
+/* ── Modal Body ── */
+.auth-modal__body {
+  padding: 24px 32px 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Title ── */
+.auth-modal__title {
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 400;
+  color: #333333;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* ── Subtitle ── */
+.auth-modal__subtitle {
+  font-size: 14px;
+  color: #666666;
+  margin: 0 0 20px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ── Phone display row (setup + otp screens) ── */
+.auth-modal__phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.auth-modal__phone-num {
+  font-size: 14px;
+  color: #333333;
+  font-weight: 400;
+}
+
+.auth-modal__edit-link {
+  font-size: 13px;
+  color: #1a6fbf;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: 600;
+  padding: 0;
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+.auth-modal__edit-link:hover { opacity: 0.8; }
+
+.auth-modal__phone-hint {
+  font-size: 12px;
+  color: #888888;
+  margin-bottom: 22px;
+  line-height: 1.4;
+}
+
+/* ── Form fields ── */
+.auth-field {
+  margin-bottom: 24px;
   position: relative;
 }
 
-.ajio-close-btn {
+.auth-field__label {
+  display: block;
+  font-size: 12px;
+  color: #888888;
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+/* Ajio-style underline-only input */
+.auth-field__input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #cccccc;
+  background: transparent;
+  padding: 8px 0 6px;
+  font-size: 15px;
+  color: #333333;
+  outline: none;
+  font-family: var(--font-body);
+  border-radius: 0;
+  transition: border-color 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.auth-field__input::placeholder {
+  color: #aaaaaa;
+  font-size: 14px;
+}
+
+.auth-field__input:focus {
+  border-bottom-color: #866528; /* Ajio olive gold */
+}
+
+.auth-field__input--error {
+  border-bottom-color: #d0021b;
+}
+
+/* Inline error text */
+.auth-field__error {
+  display: block;
+  font-size: 12px;
+  color: #d0021b;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+/* ── Gender Radio Row ── */
+.auth-gender {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.auth-gender__label {
+  font-size: 14px;
+  color: #333333;
+  margin-right: 4px;
+  font-weight: 400;
+}
+
+.auth-gender__option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333333;
+}
+
+.auth-gender__radio {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #aaaaaa;
+  border-radius: 50%;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  transition: border-color 0.15s;
+}
+
+.auth-gender__radio:checked {
+  border-color: #333333;
+}
+
+.auth-gender__radio:checked::after {
+  content: '';
   position: absolute;
-  top: 1rem;
-  right: 1.5rem;
+  width: 9px;
+  height: 9px;
+  background-color: #333333;
+  border-radius: 50%;
+}
+
+/* ── Terms Checkbox Row ── */
+.auth-terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.auth-terms-checkbox {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: #333333;
+}
+
+.auth-terms-text {
+  font-size: 13px;
+  color: #555555;
+  line-height: 1.4;
+}
+
+.auth-terms-link {
+  color: #1a6fbf;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auth-terms-link:hover { text-decoration: underline; }
+
+/* ── Resend OTP row ── */
+.auth-resend-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -16px;
+  margin-bottom: 20px;
+}
+
+.auth-resend-timer {
+  font-size: 12px;
+  color: #888888;
+}
+
+.auth-resend-btn {
+  font-size: 12px;
+  color: #866528;
   background: none;
   border: none;
-  font-size: 1.25rem;
-  color: #333;
   cursor: pointer;
-  padding: 0.5rem;
+  font-family: var(--font-body);
+  text-decoration: underline;
+  padding: 0;
+  font-weight: 400;
+  transition: opacity var(--transition-fast);
 }
+.auth-resend-btn:hover { opacity: 0.75; }
 
-.ajio-modal-header h1 {
-  font-size: 1.5rem;
-  font-weight: 500;
-  color: #333;
-  margin: 0;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
+/* ── Buttons ── */
 
-.ajio-input-group {
-  margin-bottom: 2rem;
-}
-
-.ajio-label {
-  display: block;
-  font-size: 0.85rem;
-  color: #666;
-  margin-bottom: 0.5rem;
-}
-
-.ajio-input {
+/* Full-width primary button (CONTINUE, START SHOPPING) */
+.auth-btn-primary {
   width: 100%;
+  background-color: #866528;
+  color: #ffffff;
   border: none;
-  border-bottom: 1px solid #ccc;
-  background: transparent;
-  padding: 0.5rem 0;
-  font-size: 1rem;
-  color: #333;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.ajio-input:focus {
-  border-bottom-color: #333;
-}
-
-.ajio-input.error {
-  border-bottom-color: #d9534f;
-}
-
-.ajio-submit-btn {
-  width: 100%;
-  background-color: #866528; /* Ajio olive/brown */
-  color: white;
-  border: none;
-  padding: 1rem;
-  font-size: 0.9rem;
+  padding: 15px 20px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.2s;
-  margin-top: 1rem;
+  font-family: var(--font-body);
+  border-radius: 0;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
 }
 
-.ajio-submit-btn:hover {
-  background-color: #725522;
+.auth-btn-primary:hover:not(:disabled) {
+  background-color: #6f5321;
 }
 
-.ajio-submit-btn:disabled {
-  background-color: #a8946e;
+.auth-btn-primary:disabled {
+  background-color: #a89060;
   cursor: not-allowed;
 }
 
-.ajio-terms {
-  margin-top: 2rem;
-  font-size: 0.75rem;
-  color: #666;
-  line-height: 1.5;
+/* Half-width button (SEND OTP on setup screen) */
+.auth-btn-send-otp {
+  width: auto;
+  min-width: 160px;
+  background-color: #866528;
+  color: #ffffff;
+  border: none;
+  padding: 14px 28px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: var(--font-body);
+  border-radius: 0;
+  transition: background-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
 }
 
-.ajio-terms span {
-  color: #333;
-  font-weight: 500;
+.auth-btn-send-otp:hover:not(:disabled) {
+  background-color: #6f5321;
+}
+
+.auth-btn-send-otp:disabled {
+  background-color: #a89060;
+  cursor: not-allowed;
+}
+
+/* ── CSS Spinner ── */
+.auth-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Footer Terms (Step 1 bottom) ── */
+.auth-footer-terms {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #888888;
+  line-height: 1.6;
+}
+
+.auth-footer-terms a {
+  color: #333333;
+  font-weight: 600;
+  text-decoration: underline;
   cursor: pointer;
 }
 
+.auth-footer-terms a:hover {
+  color: #000000;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .auth-modal {
+    max-width: 100%;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .auth-modal__body {
+    padding: 20px 24px 28px;
+  }
+}
