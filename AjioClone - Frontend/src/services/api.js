@@ -123,4 +123,15 @@ export const fetchProducts = (params = {}) => apiGet('/v1/products', params);
 export const fetchProductFilters = (category) => apiGet('/v1/products/filters', category ? { category } : {});
 export const fetchProductBySlug = (slug) => apiGet(`/v1/products/${slug}`);
 
+// ─── Orders Module ────────────────────────────────────────────────────────────
+
+export const fetchAddresses = () => apiGet('/v1/orders/addresses');
+export const apiAddAddress = (data) => apiPost('/v1/orders/addresses', data);
+export const apiUpdateAddress = (addressId, data) => apiPut(`/v1/orders/addresses/${addressId}`, data);
+export const apiDeleteAddress = (addressId) => apiDelete(`/v1/orders/addresses/${addressId}`);
+
+export const apiPlaceOrder = (data) => apiPost('/v1/orders', data);
+export const fetchOrders = (params = {}) => apiGet('/v1/orders', params);
+export const fetchOrderById = (orderId) => apiGet(`/v1/orders/${orderId}`);
+
 export default api;

@@ -9,6 +9,8 @@ import ProductList from '../pages/ProductList';
 import ProductDetails from '../pages/ProductDetails';
 import Cart from '../pages/Cart';
 import Checkout from '../pages/Checkout';
+import MyOrders from '../pages/MyOrders';
+import OrderDetail from '../pages/OrderDetail';
 import NotFound from '../pages/NotFound';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
@@ -42,6 +44,24 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <Checkout />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Order routes — protected */}
+      <Route
+        path="/account/orders"
+        element={
+          <ProtectedRoute>
+            <MyOrders />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/account/orders/:orderId"
+        element={
+          <ProtectedRoute>
+            <OrderDetail />
           </ProtectedRoute>
         }
       />
