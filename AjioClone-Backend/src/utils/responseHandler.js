@@ -1,10 +1,13 @@
-const sendSuccess = (res, statusCode, message, data = null) => {
+const sendSuccess = (res, statusCode, message, data = null, pagination = null) => {
   const response = {
     status: 'success',
     message,
   };
-  if (data) {
+  if (data !== null) {
     response.data = data;
+  }
+  if (pagination !== null) {
+    response.pagination = pagination;
   }
   return res.status(statusCode).json(response);
 };

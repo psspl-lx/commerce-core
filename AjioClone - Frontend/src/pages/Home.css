@@ -1,0 +1,14 @@
+.home-page {
+  min-height: calc(100vh - var(--navbar-height, 88px));
+  background: var(--color-bg);
+}
+
+.home-page__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+  font-family: var(--font-body, 'Source Sans Pro', sans-serif);
+  font-size: 18px;
+}

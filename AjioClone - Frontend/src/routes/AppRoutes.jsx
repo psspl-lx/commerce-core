@@ -3,6 +3,7 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import { ROUTES } from '../utils/constants';
 
 // Pages
+import Home from '../pages/Home';
 import Login from '../pages/Login';
 import ProductList from '../pages/ProductList';
 import ProductDetails from '../pages/ProductDetails';
@@ -12,16 +13,10 @@ import NotFound from '../pages/NotFound';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 
-/**
- * AppRoutes
- *
- * Defines the routing configuration for the entire application.
- */
 function AppRoutes() {
   return (
     <Routes>
-      {/* Redirect root to products page */}
-      <Route path={ROUTES.HOME} element={<Navigate to={ROUTES.PRODUCTS} replace />} />
+      <Route path={ROUTES.HOME} element={<Home />} />
 
       {/* Public Routes */}
       <Route path={ROUTES.LOGIN} element={<Login />} />

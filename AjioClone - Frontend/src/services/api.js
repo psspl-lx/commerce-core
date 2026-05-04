@@ -99,4 +99,10 @@ export const apiDelete = (url, config = {}) =>
 export const authRequestOtp = (data) => apiPost('/v1/auth/request-otp', data);
 export const authVerifyOtp = (data) => apiPost('/v1/auth/verify-otp', data);
 
+// ─── Categories Module ────────────────────────────────────────────────────────
+
+export const fetchCategories = (params = {}) => apiGet('/v1/categories', params);
+export const fetchCategoryTree = () => apiGet('/v1/categories/tree');
+export const fetchCategoryBySlug = (slug) => apiGet(`/v1/categories/${slug}`);
+
 export default api;
