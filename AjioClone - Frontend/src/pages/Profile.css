@@ -1,0 +1,234 @@
+/* ── Profile Page ────────────────────────────────────────────────────────── */
+
+.profile-loading {
+  color: #888;
+  font-size: 0.9rem;
+  padding: 20px 0;
+}
+
+.profile-section {
+  background: #fff;
+  border: 1px solid var(--color-border, #ebebeb);
+  padding: 24px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.profile-title {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-brand, #2c4152);
+}
+
+.profile-edit-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary, #866528);
+  background: transparent;
+  border: 1px solid var(--color-primary, #866528);
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.profile-edit-btn:hover {
+  background: #fdf8f2;
+}
+
+.profile-success {
+  color: var(--color-success, #27ae60);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  background: #f0faf5;
+}
+
+.profile-error {
+  color: var(--color-accent, #e31837);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+/* ── View mode ───────────────────────────────────────────────────────────── */
+
+.profile-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.profile-field {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f5f5f5;
+  gap: 16px;
+}
+
+.profile-field:last-child {
+  border-bottom: none;
+}
+
+.profile-label {
+  flex: 0 0 160px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #888;
+}
+
+.profile-value {
+  font-size: 0.9rem;
+  color: #333;
+  flex: 1;
+}
+
+/* ── Edit form ───────────────────────────────────────────────────────────── */
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+}
+
+.pf-field input {
+  border: none;
+  border-bottom: 1px solid #ccc;
+  padding: 8px 0;
+  font-size: 0.92rem;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.15s;
+  color: #333;
+}
+
+.pf-field input:focus {
+  border-bottom-color: var(--color-primary, #866528);
+}
+
+.pf-disabled {
+  color: #aaa !important;
+  cursor: not-allowed;
+}
+
+/* ── Gender options ──────────────────────────────────────────────────────── */
+
+.pf-gender-opts {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pf-gender-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pf-gender-opt.selected {
+  border-color: var(--color-primary, #866528);
+  background: #fdf8f2;
+  color: var(--color-primary, #866528);
+  font-weight: 600;
+}
+
+.pf-gender-opt input[type="radio"] {
+  accent-color: var(--color-primary, #866528);
+}
+
+/* ── Form actions ────────────────────────────────────────────────────────── */
+
+.pf-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.pf-btn {
+  padding: 10px 28px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.pf-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pf-btn-primary {
+  background: var(--color-primary, #866528);
+  color: #fff;
+}
+
+.pf-btn-primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.pf-btn-outline {
+  background: transparent;
+  border: 1px solid #ccc;
+  color: #555;
+}
+
+.pf-btn-outline:hover {
+  border-color: #888;
+  color: #333;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .profile-field {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .profile-label {
+    flex: none;
+  }
+
+  .pf-actions {
+    flex-direction: column;
+  }
+
+  .pf-btn {
+    width: 100%;
+  }
+}

@@ -123,6 +123,11 @@ export const fetchProducts = (params = {}) => apiGet('/v1/products', params);
 export const fetchProductFilters = (category) => apiGet('/v1/products/filters', category ? { category } : {});
 export const fetchProductBySlug = (slug) => apiGet(`/v1/products/${slug}`);
 
+// ─── Account Module ───────────────────────────────────────────────────────────
+
+export const fetchProfile = () => apiGet('/v1/account/profile');
+export const apiUpdateProfile = (data) => apiPut('/v1/account/profile', data);
+
 // ─── Orders Module ────────────────────────────────────────────────────────────
 
 export const fetchAddresses = () => apiGet('/v1/orders/addresses');
