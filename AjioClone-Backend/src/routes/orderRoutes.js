@@ -3,9 +3,17 @@ const router = express.Router();
 const orderController = require('../controllers/orderController');
 const { protect } = require('../middleware/authMiddleware');
 
-// Define order routes here
-// router.use(protect);
-// router.post('/', orderController.createOrder);
-// router.get('/', orderController.getUserOrders);
+router.use(protect);
+
+// Address management
+router.get('/addresses',                orderController.getAddresses);
+router.post('/addresses',               orderController.addAddress);
+router.put('/addresses/:addressId',     orderController.updateAddress);
+router.delete('/addresses/:addressId',  orderController.deleteAddress);
+
+// Orders
+router.post('/',                        orderController.placeOrder);
+router.get('/',                         orderController.getOrders);
+router.get('/:orderId',                 orderController.getOrder);
 
 module.exports = router;
