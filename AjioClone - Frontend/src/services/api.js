@@ -123,6 +123,13 @@ export const fetchProducts = (params = {}) => apiGet('/v1/products', params);
 export const fetchProductFilters = (category) => apiGet('/v1/products/filters', category ? { category } : {});
 export const fetchProductBySlug = (slug) => apiGet(`/v1/products/${slug}`);
 
+// ─── Wishlist Module ──────────────────────────────────────────────────────────
+
+export const fetchWishlist = () => apiGet('/v1/wishlist');
+export const fetchWishlistIds = () => apiGet('/v1/wishlist/ids');
+export const apiAddToWishlist = (productId) => apiPost('/v1/wishlist', { productId });
+export const apiRemoveFromWishlist = (productId) => apiDelete(`/v1/wishlist/${productId}`);
+
 // ─── Account Module ───────────────────────────────────────────────────────────
 
 export const fetchProfile = () => apiGet('/v1/account/profile');

@@ -1,18 +1,12 @@
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../utils/constants';
+import { WishlistContext } from '../context/WishlistContext';
 import './ProductCard.css';
 
-/**
- * ProductCard Component — Ajio-style product tile.
- *
- * Props:
- *  - product: { slug, name, brand, offer_price, base_price,
- *               discount_percent, rating, rating_count,
- *               primary_image | image_url, wishlisted }
- *  - onWishlist: function(product) — called when wishlist icon clicked
- *  - wishlisted: boolean — fill heart if true
- */
-function ProductCard({ product, onWishlist, wishlisted = false }) {
+function ProductCard({ product }) {
+  const wishlistCtx = useContext(WishlistContext);
+  const wishlisted  = wishlistCtx ? wishlistCtx.isWishlisted(product.id || product.product_id) : false;
   const {
     slug,
     id,
@@ -35,8 +29,8 @@ function ProductCard({ product, onWishlist, wishlisted = false }) {
   const detailUrl    = ROUTES.PRODUCT_DETAILS.replace(':slug', slug || id);
 
   const handleWishlist = (e) => {
-    e.preventDefault(); // Prevent navigating to product
-    if (onWishlist) onWishlist(product);
+    e.preventDefault();
+    if (wishlistCtx) wishlistCtx.toggleWishlist(product.id || product.product_id);
   };
 
   return (

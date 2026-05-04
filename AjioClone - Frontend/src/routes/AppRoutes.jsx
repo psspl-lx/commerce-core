@@ -14,6 +14,7 @@ import Profile from '../pages/Profile';
 import AddressBook from '../pages/AddressBook';
 import MyOrders from '../pages/MyOrders';
 import OrderDetail from '../pages/OrderDetail';
+import Wishlist from '../pages/Wishlist';
 import NotFound from '../pages/NotFound';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
@@ -47,6 +48,7 @@ function AppRoutes() {
         <Route path="addresses" element={<AddressBook />} />
         <Route path="orders"    element={<MyOrders />} />
         <Route path="orders/:orderId" element={<OrderDetail />} />
+        <Route path="wishlist"  element={<Wishlist />} />
       </Route>
 
       {/* 404 Catch-all */}

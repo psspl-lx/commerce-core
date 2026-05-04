@@ -1,26 +1,20 @@
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 import Navbar from './components/Navbar';
 import AppRoutes from './routes/AppRoutes';
-import './styles/global.css'; // Import global styles here
+import './styles/global.css';
 
-/**
- * Root Application Component
- *
- * Wraps the app with all necessary global context providers and routing.
- */
 function App() {
   return (
     <BrowserRouter>
-      {/* Providers are layered: Auth > Cart > Router */}
       <AuthProvider>
         <CartProvider>
-          {/* Global UI Components */}
-          <Navbar />
-          
-          {/* Main Routing Content */}
-          <AppRoutes />
+          <WishlistProvider>
+            <Navbar />
+            <AppRoutes />
+          </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
