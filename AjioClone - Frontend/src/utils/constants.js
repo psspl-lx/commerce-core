@@ -27,6 +27,8 @@ export const ROUTES = {
   PRODUCT_DETAILS: '/products/:id',
   CART: '/cart',
   CHECKOUT: '/checkout',
+  TERMS: '/terms',
+  PRIVACY: '/privacy',
   NOT_FOUND: '*',
 };
 

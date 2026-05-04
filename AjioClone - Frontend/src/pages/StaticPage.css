@@ -1,0 +1,124 @@
+/* ============================================================
+   Static Legal Pages — Terms & Conditions, Privacy Policy
+   ============================================================ */
+
+.static-page {
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-16);
+}
+
+.static-page__container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  padding: 48px 56px 64px;
+}
+
+.static-page__breadcrumb {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-6);
+}
+
+.static-page__breadcrumb a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.static-page__breadcrumb a:hover { text-decoration: underline; }
+
+.static-page__header {
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.static-page__title {
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-brand);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0 0 var(--space-2);
+}
+
+.static-page__updated {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.static-page__intro {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+  margin-bottom: var(--space-8);
+  padding: var(--space-4) var(--space-5);
+  background-color: #f9f7f4;
+  border-left: 3px solid var(--color-primary);
+}
+
+.static-section {
+  margin-bottom: var(--space-8);
+}
+
+.static-section__title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-brand);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.static-section__text {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.8;
+  margin-bottom: var(--space-3);
+}
+
+.static-section__list {
+  margin: 0 0 var(--space-3) var(--space-5);
+  padding: 0;
+  list-style: disc;
+}
+
+.static-section__list li {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+  margin-bottom: var(--space-2);
+}
+
+.static-page__footer {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.static-page__footer a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.static-page__footer a:hover { text-decoration: underline; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .static-page__container {
+    padding: 28px 20px 40px;
+  }
+
+  .static-page__title {
+    font-size: 22px;
+  }
+}

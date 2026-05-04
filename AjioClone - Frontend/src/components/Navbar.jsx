@@ -6,14 +6,10 @@ import { ROUTES, APP_NAME } from '../utils/constants';
 import './Navbar.css';
 
 /**
- * Navbar Component
+ * Navbar Component — Ajio-style two-row navigation.
  *
- * Top-level navigation bar featuring:
- * - Brand logo
- * - Primary navigation links
- * - Cart icon with item count badge
- * - Auth actions (login / user menu)
- * - Mobile hamburger menu
+ * Row 1: Top announcement bar (dark navy) — sign-in, customer care, premium link
+ * Row 2: Main nav — logo, category links, search, icons
  */
 function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
@@ -24,116 +20,182 @@ function Navbar() {
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
-    navigate(ROUTES.LOGIN);
+    navigate(ROUTES.HOME, { replace: true });
   };
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="navbar" role="banner">
-      <div className="navbar__inner container">
-        {/* ── Brand ─────────────────────────────────────────── */}
-        <Link to={ROUTES.HOME} className="navbar__brand" aria-label={`${APP_NAME} Home`}>
-          <span className="navbar__brand-logo" aria-hidden="true">A</span>
-          <span className="navbar__brand-name">{APP_NAME}</span>
-        </Link>
-
-        {/* ── Primary Nav (desktop) ──────────────────────────── */}
-        <nav className="navbar__nav" aria-label="Primary navigation">
-          <NavLink
-            to={ROUTES.PRODUCTS}
-            className={({ isActive }) => `navbar__nav-link${isActive ? ' active' : ''}`}
-            onClick={closeMenu}
-          >
-            Products
-          </NavLink>
-          {isAuthenticated && (
-            <NavLink
-              to={ROUTES.CART}
-              className={({ isActive }) => `navbar__nav-link${isActive ? ' active' : ''}`}
-              onClick={closeMenu}
+    <>
+      {/* ── Row 1: Top Announcement Bar ───────────────────────────────── */}
+      <div className="navbar-topbar" role="complementary" aria-label="Site utilities">
+        {isAuthenticated ? (
+          /* ── Post-login topbar: Alex | My Account | Sign Out | Customer Care | Visit LUXE ── */
+          <>
+            <span className="navbar-topbar__link navbar-topbar__username">
+              {user?.name?.split(' ')[0] || 'My Account'}
+            </span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__link" id="topbar-myaccount-link">
+              My Account
+            </Link>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <button
+              className="navbar-topbar__link navbar-topbar__signout-btn"
+              onClick={handleLogout}
+              id="topbar-signout-btn"
             >
-              Cart
-            </NavLink>
-          )}
-        </nav>
-
-        {/* ── Actions ───────────────────────────────────────── */}
-        <div className="navbar__actions">
-          {/* Cart Icon */}
-          <Link
-            to={ROUTES.CART}
-            className="navbar__cart-btn"
-            aria-label={`Cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
-            id="navbar-cart-link"
-          >
-            <svg className="navbar__cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-            {itemCount > 0 && (
-              <span className="navbar__cart-badge" aria-hidden="true">
-                {itemCount > 99 ? '99+' : itemCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Auth */}
-          {isAuthenticated ? (
-            <div className="navbar__user">
-              <button
-                className="navbar__user-btn"
-                id="navbar-user-menu-btn"
-                aria-label="User menu"
-                aria-expanded={menuOpen}
-              >
-                <span className="navbar__user-avatar" aria-hidden="true">
-                  {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
-              </button>
-              <div className="navbar__user-dropdown">
-                <div className="navbar__user-info">
-                  <span className="navbar__user-name">{user?.name || 'User'}</span>
-                  <span className="navbar__user-email">{user?.email}</span>
-                </div>
-                <hr className="navbar__divider" />
-                <button
-                  className="navbar__dropdown-item"
-                  id="navbar-logout-btn"
-                  onClick={handleLogout}
-                >
-                  Sign Out
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="navbar__auth-btns">
-              <Link to={ROUTES.LOGIN} className="btn btn-ghost btn-sm" id="navbar-login-link">
-                Login
-              </Link>
-              <Link to={ROUTES.REGISTER} className="btn btn-primary btn-sm" id="navbar-register-link">
-                Sign Up
-              </Link>
-            </div>
-          )}
-
-          {/* Mobile Hamburger */}
-          <button
-            className={`navbar__hamburger${menuOpen ? ' open' : ''}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={menuOpen}
-            id="navbar-hamburger-btn"
-          >
-            <span className="navbar__hamburger-bar" />
-            <span className="navbar__hamburger-bar" />
-            <span className="navbar__hamburger-bar" />
-          </button>
-        </div>
+              Sign Out
+            </button>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <span className="navbar-topbar__link">Customer Care</span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__cta" id="topbar-premium-link">
+              Visit {APP_NAME} Luxe
+            </Link>
+          </>
+        ) : (
+          /* ── Pre-login topbar ── */
+          <>
+            <Link to={ROUTES.LOGIN} className="navbar-topbar__link" id="topbar-signin-link">
+              Sign In / Join {APP_NAME}
+            </Link>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <span className="navbar-topbar__link">Customer Care</span>
+            <span className="navbar-topbar__divider" aria-hidden="true" />
+            <Link to={ROUTES.PRODUCTS} className="navbar-topbar__cta" id="topbar-premium-link">
+              Visit {APP_NAME} Luxe
+            </Link>
+          </>
+        )}
       </div>
 
-      {/* ── Mobile Drawer ──────────────────────────────────── */}
+      {/* ── Row 2: Main Navbar ─────────────────────────────────────────── */}
+      <header className="navbar" role="banner">
+        <div className="navbar__inner">
+          {/* Brand */}
+          <Link to={ROUTES.HOME} className="navbar__brand" aria-label={`${APP_NAME} Home`} id="navbar-brand">
+            <span className="navbar__brand-name">{APP_NAME.toUpperCase()}</span>
+          </Link>
+
+          {/* Primary Nav */}
+          <nav className="navbar__nav" aria-label="Primary navigation">
+            <NavLink
+              to={ROUTES.PRODUCTS}
+              className={({ isActive }) => `navbar__nav-link${isActive ? ' active' : ''}`}
+              onClick={closeMenu}
+              id="navbar-products-link"
+            >
+              Products
+            </NavLink>
+          </nav>
+
+          {/* Search */}
+          <div className="navbar__search">
+            <svg
+              className="navbar__search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              className="navbar__search-input"
+              placeholder={`Search ${APP_NAME}`}
+              aria-label="Search"
+              id="navbar-search-input"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="navbar__actions">
+            {/* Wishlist — heart outline, no label (Ajio style) */}
+            <Link to={ROUTES.PRODUCTS} className="navbar__icon-btn" aria-label="Wishlist" id="navbar-wishlist-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </Link>
+
+            {/* Cart / Bag — no label (Ajio style) */}
+            <Link
+              to={ROUTES.CART}
+              className="navbar__icon-btn"
+              aria-label={`Bag, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
+              id="navbar-cart-btn"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              {itemCount > 0 && (
+                <span className="navbar__cart-badge" aria-hidden="true">
+                  {itemCount > 99 ? '99+' : itemCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Auth — person SVG icon, no label (Ajio style) */}
+            {isAuthenticated ? (
+              <div className="navbar__user">
+                <button className="navbar__user-btn" id="navbar-user-btn" aria-label="My Account" aria-haspopup="true">
+                  <svg className="navbar__user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </button>
+                <div className="navbar__user-dropdown" role="menu">
+                  <div className="navbar__user-info">
+                    <span className="navbar__user-name">{user?.name || 'My Account'}</span>
+                    <span className="navbar__user-mobile">{user?.mobile_number || user?.email}</span>
+                  </div>
+                  <hr className="navbar__divider" />
+                  <Link
+                    to={ROUTES.PRODUCTS}
+                    className="navbar__dropdown-item"
+                    role="menuitem"
+                    id="navbar-myaccount-link"
+                  >
+                    My Account
+                  </Link>
+                  <hr className="navbar__divider" />
+                  <button
+                    className="navbar__dropdown-item navbar__dropdown-signout"
+                    id="navbar-logout-btn"
+                    onClick={handleLogout}
+                    role="menuitem"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Hamburger */}
+            <button
+              className={`navbar__hamburger${menuOpen ? ' open' : ''}`}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              id="navbar-hamburger-btn"
+            >
+              <span className="navbar__hamburger-bar" />
+              <span className="navbar__hamburger-bar" />
+              <span className="navbar__hamburger-bar" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+
+      {/* ── Mobile Drawer ─────────────────────────────────────────── */}
       {menuOpen && (
         <nav className="navbar__mobile-menu" aria-label="Mobile navigation">
           <NavLink
@@ -148,25 +210,20 @@ function Navbar() {
             className={({ isActive }) => `navbar__mobile-link${isActive ? ' active' : ''}`}
             onClick={closeMenu}
           >
-            Cart {itemCount > 0 && <span className="navbar__mobile-badge">{itemCount}</span>}
+            Bag {itemCount > 0 && <span className="navbar__mobile-badge">{itemCount}</span>}
           </NavLink>
           {!isAuthenticated ? (
-            <>
-              <Link to={ROUTES.LOGIN} className="navbar__mobile-link" onClick={closeMenu} id="navbar-mobile-login-link">
-                Login
-              </Link>
-              <Link to={ROUTES.REGISTER} className="navbar__mobile-link" onClick={closeMenu} id="navbar-mobile-register-link">
-                Sign Up
-              </Link>
-            </>
+            <Link to={ROUTES.LOGIN} className="navbar__mobile-link" onClick={closeMenu} id="navbar-mobile-signin">
+              Sign In / Join
+            </Link>
           ) : (
-            <button className="navbar__mobile-link navbar__mobile-logout" onClick={handleLogout} id="navbar-mobile-logout-btn">
+            <button className="navbar__mobile-link navbar__mobile-logout" onClick={handleLogout} id="navbar-mobile-logout">
               Sign Out
             </button>
           )}
         </nav>
       )}
-    </header>
+    </>
   );
 }
 

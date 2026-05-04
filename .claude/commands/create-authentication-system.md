@@ -1,5 +1,9 @@
 # Create Authentication System
 
+> **NOTE: This command describes a legacy email/password pattern.**
+> The project uses **Mobile OTP auth** — see `src/services/authService.js` and `src/controllers/authController.js` for the live implementation.
+> Use this command only if extending or replacing the auth system entirely. For OTP-related changes, work directly from the existing auth files.
+
 Implement the complete JWT authentication system for CommerceCore end-to-end: backend register/login endpoints, authMiddleware, frontend AuthContext, Login/Register pages, and ProtectedRoute.
 
 ## Auth Specification

@@ -81,7 +81,7 @@ src/
 ### API Service Rules
 
 - **ALL** API calls MUST go through `src/services/api.js` only
-- Axios base URL from `import.meta.env.VITE_API_URL` — **never** hardcode URLs
+- Axios base URL from `import.meta.env.VITE_API_BASE_URL` — **never** hardcode URLs
 - **NEVER** call `fetch()` or `axios` directly inside components
 - JWT tokens attached via Axios request interceptors only
 - Handle 401 centrally in interceptor (auto-logout + redirect to `/login`)
@@ -99,7 +99,7 @@ src/
 - **NEVER** commit `.env` — always maintain `.env.example`
 - Required:
   ```
-  VITE_API_URL=http://localhost:5000
+  VITE_API_BASE_URL=http://localhost:5000/api
   ```
 
 ### Routing Rules
@@ -152,7 +152,11 @@ src/
 │   ├── orderService.js
 │   ├── categoryService.js
 │   └── bannerService.js
+├── migrations/                # ordered SQL migration files — run manually in sequence
+│   ├── 001_create_users_table.sql
+│   └── 002_add_mobile_auth.sql
 ├── utils/
+│   ├── AppError.js            # custom error class with statusCode
 │   ├── logger.js              # application-level logger
 │   └── responseHandler.js     # centralized response formatter
 ├── app.js                     # Express setup (middleware order + routes)
@@ -177,14 +181,16 @@ src/
 
 - Routes: attach middleware + point to controller functions ONLY
 - **NEVER** write business logic or SQL in route files
-- All routes prefixed `/api/v1/`
+- All routes prefixed `/api/v1/<folder>/` (e.g., `/api/v1/auth/`, `/api/v1/products/`)
 - Protected routes MUST apply `authMiddleware` before controller
 
 ### Middleware Order in `app.js`
 
 ```
-helmet → cors → morgan → express.json() → routes → notFoundMiddleware → errorMiddleware
+cors → OPTIONS preflight handler → helmet → morgan → express.json() → routes → notFoundMiddleware → errorMiddleware
 ```
+
+> **Note:** CORS must be registered **before** helmet in Express 5 to ensure CORS headers are present on preflight responses. The manual OPTIONS handler runs immediately after `cors()` to guarantee headers on all preflight requests.
 
 ### Environment Variables (Backend)
 
@@ -199,7 +205,7 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
   DB_PASSWORD=your_db_password
   DB_NAME=commerce_core_db
   JWT_SECRET=your_jwt_secret_key
-  JWT_EXPIRES_IN=1d
+  JWT_EXPIRES_IN=7d
   NODE_ENV=development
   ```
 
@@ -209,9 +215,13 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
 
 ### Schema Rules
 
-- Every table: `SERIAL PRIMARY KEY` named `id`
+- Every table MUST have these compulsory fields:
+  - `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
+  - `status VARCHAR(50) DEFAULT 'active'`
+  - `created_by UUID REFERENCES users(id)` (nullable for self-registration)
+  - `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+  - `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
 - Every FK: `REFERENCES table(id)` with appropriate `ON DELETE` action
-- Timestamps: `DEFAULT CURRENT_TIMESTAMP`
 - Passwords: ONLY store `password_hash` — plain-text FORBIDDEN
 - Monetary values: `NUMERIC(10,2)`
 
@@ -219,25 +229,34 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
 
 ```sql
 CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
-  email VARCHAR(150) UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name            VARCHAR(100),                    -- nullable: set during OTP setup
+  email           VARCHAR(150) UNIQUE,             -- nullable: optional in OTP flow
+  password_hash   TEXT,                            -- nullable: OTP flow does not use passwords
+  mobile_number   VARCHAR(20) UNIQUE,              -- primary identifier in OTP auth flow
+  gender          VARCHAR(20),                     -- nullable: set during OTP setup
+  status          VARCHAR(50) DEFAULT 'active',
+  created_by      UUID REFERENCES users(id),
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- Indexes: idx_users_email, idx_users_mobile
 
 CREATE TABLE categories (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(100) NOT NULL,
   description TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE products (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(200) NOT NULL,
   description TEXT,
-  category_id INTEGER REFERENCES categories(id),
+  category_id UUID REFERENCES categories(id),
   brand VARCHAR(100),
   actual_price NUMERIC(10,2) NOT NULL,
   offer_price NUMERIC(10,2) NOT NULL,
@@ -246,39 +265,55 @@ CREATE TABLE products (
   rating_count INTEGER DEFAULT 0,
   stock INTEGER DEFAULT 0,
   image_url TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE cart (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id),
-  quantity INTEGER NOT NULL
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id),
+  quantity INTEGER NOT NULL,
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE orders (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id),
   total_amount NUMERIC(10,2) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE order_items (
-  id SERIAL PRIMARY KEY,
-  order_id INTEGER REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id),
   quantity INTEGER NOT NULL,
-  price NUMERIC(10,2) NOT NULL
+  price NUMERIC(10,2) NOT NULL,
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE banners (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title VARCHAR(200) NOT NULL,
   image_url TEXT NOT NULL,
   redirect_url TEXT,
-  is_active BOOLEAN DEFAULT TRUE,
   display_order INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(50) DEFAULT 'active',
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -314,8 +349,8 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 
 | Method | Endpoint                    | Auth | Description              |
 |--------|-----------------------------|------|--------------------------|
-| POST   | /api/v1/auth/register       | No   | Register new user        |
-| POST   | /api/v1/auth/login          | No   | Login → get JWT          |
+| POST   | /api/v1/auth/request-otp    | No   | Send OTP to mobile number |
+| POST   | /api/v1/auth/verify-otp     | No   | Verify OTP → get JWT     |
 | GET    | /api/v1/products            | No   | List products (filtered) |
 | GET    | /api/v1/products/:id        | No   | Get single product       |
 | POST   | /api/v1/cart/add            | Yes  | Add item to cart         |
@@ -420,12 +455,15 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 
 ## 13. Authentication Rules
 
-- JWT via `jsonwebtoken` — expiry from `JWT_EXPIRES_IN` env var (e.g., `1d`)
-- bcrypt with salt rounds ≥ 10 for password hashing
-- JWT payload: `{ id, email, role }` — NO passwords or sensitive data
-- `authMiddleware.js`: extract Bearer token → verify with `JWT_SECRET` → attach `req.user` → return `401` on failure
+- Auth uses **Mobile OTP** flow — no email/password registration (see §28)
+- JWT via `jsonwebtoken` — expiry from `JWT_EXPIRES_IN` env var (default: `7d`)
+- JWT payload: `{ id }` (user UUID only) — authMiddleware fetches fresh user from DB on each request
+- `authMiddleware.js`: extract Bearer token → verify with `JWT_SECRET` → `userModel.findUserById` → attach `req.user` → return `401` on failure
+- bcrypt is available for any future password feature but is **not used in the current OTP flow**
 - **NEVER** store or return `password_hash` in any API response
-- Frontend stores token in `localStorage` (acceptable for MVP)
+- OTP stored in server-side in-memory Map with 5-minute TTL — replace with Redis for production
+- Dev bypass: OTP `'1234'` always passes verification (remove for production)
+- Frontend stores token in `localStorage` under key `commercecore_auth_token` (acceptable for MVP)
 
 ---
 
@@ -586,7 +624,7 @@ refactor: extract auth logic to service layer
 
 - `.env` → real values, NEVER committed, in `.gitignore`
 - `.env.example` → placeholders, ALWAYS committed
-- Frontend: `VITE_API_URL=http://localhost:5000`
+- Frontend: `VITE_API_BASE_URL=http://localhost:5000/api`
 - Backend: `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV`
 
 ---
@@ -608,7 +646,7 @@ refactor: extract auth logic to service layer
 
 | ❌ Don't | ✅ Do Instead |
 |---------|--------------|
-| Hardcode API URLs | Use `VITE_API_URL` via `api.js` |
+| Hardcode API URLs | Use `VITE_API_BASE_URL` via `api.js` |
 | Write SQL in controllers | Models → called by services |
 | Write logic in routes | Use service layer |
 | Return raw DB errors | Use errorMiddleware + AppError |
@@ -652,4 +690,66 @@ refactor: extract auth logic to service layer
 
 ---
 
-*Last Updated: 2026-04-30 | Version: 1.2.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 3000)*
+---
+
+## 27. Design System (Ajio Theme)
+
+The CommerceCore frontend follows an **Ajio-inspired design system**. All tokens are defined in two places that must be kept in sync:
+- **CSS variables:** `src/styles/global.css` (`:root`)
+- **JS constants:** `src/utils/theme.js` (for use in JSX inline styles)
+
+### Core Design Tokens
+
+| Token | Value | Usage |
+|---|---|---|
+| `--color-primary` | `#866528` | All CTA buttons (ADD TO BAG, CONTINUE) |
+| `--color-brand` | `#2C4152` | Logo, headings, top bar, brand names |
+| `--color-accent` | `#E31837` | Prices, sale badges, active states |
+| `--color-success` | `#27AE60` | Discount %, offer price label |
+| `--color-bg` | `#F5F5F5` | Page background |
+| `--color-border` | `#EBEBEB` | All dividers and card borders |
+| `--font-body` | `'Source Sans Pro'` | All body text, labels, inputs |
+| `--font-heading` | `'Lora'` | Promotional/hero headings only |
+| `--radius-none` | `0px` | Product cards (sharp corners) |
+| `--navbar-height` | `88px` | Total height: topbar (32px) + main nav (56px) |
+
+### Component Rules
+
+- **Buttons:** Flat (no border-radius), UPPERCASE, letter-spaced, `#866528` fill.
+- **Inputs:** Bottom-border only (`border-bottom: 1px solid #ccc`), transparent background.
+- **Product Cards:** Sharp corners, 3:4 portrait image ratio, brand in ALL CAPS dark navy, price+discount row.
+- **Navbar:** Two rows — dark navy topbar (32px) + white main nav (56px) with search bar.
+
+### Reusable Components
+
+| Component | File | Description |
+|---|---|---|
+| `ProductCard` | `src/components/ProductCard.jsx` | Ajio-style product tile |
+| `Navbar` | `src/components/Navbar.jsx` | Two-row nav with topbar |
+
+### Updating the Theme
+
+1. Change the CSS variable in `src/styles/global.css`
+2. Change the matching JS constant in `src/utils/theme.js`
+3. **Never** use hard-coded color values in component files — always use CSS variables or theme constants.
+
+---
+
+## 28. Authentication Flow (Mobile OTP)
+
+The authentication uses a **Mobile Number + OTP** flow (matching Ajio):
+
+| Step | Endpoint | Description |
+|---|---|---|
+| 1 | `POST /api/v1/auth/request-otp` | Send `{ mobile_number }` → get OTP |
+| 2 | `POST /api/v1/auth/verify-otp` | Send `{ mobile_number, otp }` → get JWT |
+
+- OTP is a 4-digit code stored in server-side in-memory cache (5-minute TTL).
+- In development, the OTP is returned in the API response (`data.otp`) for easy testing.
+- New users are auto-created on first OTP verify.
+- No separate `/register` route — sign-in and sign-up are the same flow.
+
+---
+
+*Last Updated: 2026-05-04 | Version: 1.4.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5174)*
+
