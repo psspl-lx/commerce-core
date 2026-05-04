@@ -1,0 +1,298 @@
+/* ── Address Book ────────────────────────────────────────────────────────── */
+
+.address-book {
+  max-width: 760px;
+}
+
+.ab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.ab-title {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-brand, #2c4152);
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+
+.ab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ab-card {
+  background: #fff;
+  border: 1px solid var(--color-border, #ebebeb);
+  padding: 16px;
+  position: relative;
+}
+
+.ab-card.default {
+  border-color: var(--color-primary, #866528);
+}
+
+.ab-default-badge {
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  background: var(--color-primary, #866528);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  padding: 2px 8px;
+}
+
+.ab-card-type {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary, #866528);
+  margin-bottom: 8px;
+}
+
+.ab-card-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-brand, #2c4152);
+  margin-bottom: 4px;
+}
+
+.ab-card-text {
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+.ab-card-mobile {
+  font-size: 0.82rem;
+  color: #888;
+  margin-top: 4px;
+}
+
+.ab-card-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.ab-action-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary, #866528);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ab-action-delete {
+  color: var(--color-accent, #e31837);
+}
+
+.ab-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Form wrapper ────────────────────────────────────────────────────────── */
+
+.ab-form-wrapper {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.ab-form-heading {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-brand, #2c4152);
+  margin-bottom: 16px;
+}
+
+/* ── Form ────────────────────────────────────────────────────────────────── */
+
+.ab-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ab-form-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ab-form-row-sm {
+  align-items: flex-end;
+}
+
+.ab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+  margin-bottom: 14px;
+}
+
+.ab-field-sm {
+  flex: 0 1 120px;
+}
+
+.ab-field label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.ab-field input,
+.ab-field select {
+  border: none;
+  border-bottom: 1px solid #ccc;
+  padding: 6px 0;
+  font-size: 0.88rem;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.15s;
+  color: #333;
+}
+
+.ab-field input:focus,
+.ab-field select:focus {
+  border-bottom-color: var(--color-primary, #866528);
+}
+
+.ab-default-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+}
+
+.ab-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* ── Empty & Error ───────────────────────────────────────────────────────── */
+
+.ab-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 0;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.ab-error {
+  color: var(--color-accent, #e31837);
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.ab-error-main {
+  color: var(--color-accent, #e31837);
+  font-size: 0.88rem;
+  margin-bottom: 16px;
+}
+
+/* ── Skeleton ────────────────────────────────────────────────────────────── */
+
+.ab-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ab-card-skeleton {
+  height: 120px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.ab-btn {
+  padding: 10px 24px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.ab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ab-btn-primary {
+  background: var(--color-primary, #866528);
+  color: #fff;
+}
+
+.ab-btn-primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.ab-btn-outline {
+  background: transparent;
+  border: 1px solid #ccc;
+  color: #555;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 580px) {
+  .ab-form-row {
+    flex-direction: column;
+  }
+
+  .ab-field {
+    flex: 1 1 100%;
+  }
+
+  .ab-form-actions {
+    flex-direction: column;
+  }
+
+  .ab-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

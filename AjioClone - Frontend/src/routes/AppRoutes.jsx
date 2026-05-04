@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
+import AccountLayout from '../components/AccountLayout';
 import { ROUTES } from '../utils/constants';
 
 // Pages
@@ -9,6 +10,8 @@ import ProductList from '../pages/ProductList';
 import ProductDetails from '../pages/ProductDetails';
 import Cart from '../pages/Cart';
 import Checkout from '../pages/Checkout';
+import Profile from '../pages/Profile';
+import AddressBook from '../pages/AddressBook';
 import MyOrders from '../pages/MyOrders';
 import OrderDetail from '../pages/OrderDetail';
 import NotFound from '../pages/NotFound';
@@ -30,41 +33,21 @@ function AppRoutes() {
       <Route path={ROUTES.TERMS} element={<TermsAndConditions />} />
       <Route path={ROUTES.PRIVACY} element={<PrivacyPolicy />} />
 
-      {/* Protected Routes (require authentication) */}
-      <Route
-        path={ROUTES.CART}
-        element={
-          <ProtectedRoute>
-            <Cart />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={ROUTES.CHECKOUT}
-        element={
-          <ProtectedRoute>
-            <Checkout />
-          </ProtectedRoute>
-        }
-      />
+      {/* Protected: Cart + Checkout */}
+      <Route path={ROUTES.CART} element={<ProtectedRoute><Cart /></ProtectedRoute>} />
+      <Route path={ROUTES.CHECKOUT} element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
 
-      {/* Order routes — protected */}
+      {/* Protected: Account section (nested under AccountLayout) */}
       <Route
-        path="/account/orders"
-        element={
-          <ProtectedRoute>
-            <MyOrders />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/account/orders/:orderId"
-        element={
-          <ProtectedRoute>
-            <OrderDetail />
-          </ProtectedRoute>
-        }
-      />
+        path="/account"
+        element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}
+      >
+        <Route index element={<Navigate to="/account/profile" replace />} />
+        <Route path="profile"   element={<Profile />} />
+        <Route path="addresses" element={<AddressBook />} />
+        <Route path="orders"    element={<MyOrders />} />
+        <Route path="orders/:orderId" element={<OrderDetail />} />
+      </Route>
 
       {/* 404 Catch-all */}
       <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
