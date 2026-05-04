@@ -1,20 +1,20 @@
 require('dotenv').config();
 const app = require('./app');
 const db = require('./config/db');
+const logger = require('./utils/logger');
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
-    // Initialize database connection
     await db.query('SELECT 1');
-    console.log('PostgreSQL database connected successfully');
+    logger.info('PostgreSQL database connected successfully');
 
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      logger.info(`Server is running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     });
   } catch (error) {
-    console.error('Failed to start the server:', error);
+    logger.error('Failed to start the server', { message: error.message, stack: error.stack });
     process.exit(1);
   }
 };
