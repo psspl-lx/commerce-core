@@ -1,15 +1,22 @@
+import BannerCarousel from '../components/BannerCarousel';
 import CategoryStrip from '../components/CategoryStrip';
 import './Home.css';
 
 function Home() {
   return (
     <main className="home-page">
-      {/* CategoryStrip — placed directly below Navbar */}
+      {/* Hero Carousel */}
+      <BannerCarousel type="hero" />
+
+      {/* Category Strip */}
       <CategoryStrip />
 
-      {/* BannerCarousel — Module 2 */}
+      {/* Strip Banner */}
+      <BannerCarousel type="strip" />
+
+      {/* Product sections populated in Module 8 */}
       <div className="home-page__placeholder">
-        <p>Welcome to CommerceCore</p>
+        <p>More content coming soon</p>
       </div>
     </main>
   );

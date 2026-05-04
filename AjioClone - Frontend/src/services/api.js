@@ -105,4 +105,8 @@ export const fetchCategories = (params = {}) => apiGet('/v1/categories', params)
 export const fetchCategoryTree = () => apiGet('/v1/categories/tree');
 export const fetchCategoryBySlug = (slug) => apiGet(`/v1/categories/${slug}`);
 
+// ─── Banners Module ───────────────────────────────────────────────────────────
+
+export const fetchBanners = (type) => apiGet('/v1/banners', type ? { type } : {});
+
 export default api;
