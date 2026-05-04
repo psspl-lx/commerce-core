@@ -1,6 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { WishlistContext } from '../context/WishlistContext';
 import { fetchProductBySlug } from '../services/api';
 import { ROUTES } from '../utils/constants';
 import './ProductDetails.css';
@@ -8,7 +9,8 @@ import './ProductDetails.css';
 function ProductDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useContext(CartContext);
+  const { addToCart }   = useContext(CartContext);
+  const wishlistCtx     = useContext(WishlistContext);
 
   const [product, setProduct]         = useState(null);
   const [loading, setLoading]         = useState(true);
@@ -261,8 +263,12 @@ function ProductDetails() {
             >
               {isOOS ? 'OUT OF STOCK' : addingToBag ? 'ADDING...' : 'ADD TO BAG'}
             </button>
-            <button className="pdp__wishlist-btn" id="add-to-wishlist-btn">
-              ♡ &nbsp; WISHLIST
+            <button
+              className={`pdp__wishlist-btn${wishlistCtx?.isWishlisted(product.id) ? ' wishlisted' : ''}`}
+              id="add-to-wishlist-btn"
+              onClick={() => wishlistCtx?.toggleWishlist(product.id)}
+            >
+              {wishlistCtx?.isWishlisted(product.id) ? '♥' : '♡'} &nbsp; WISHLIST
             </button>
           </div>
 
