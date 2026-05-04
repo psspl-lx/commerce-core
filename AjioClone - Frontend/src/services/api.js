@@ -109,6 +109,14 @@ export const fetchCategoryBySlug = (slug) => apiGet(`/v1/categories/${slug}`);
 
 export const fetchBanners = (type) => apiGet('/v1/banners', type ? { type } : {});
 
+// ─── Cart Module ──────────────────────────────────────────────────────────────
+
+export const fetchCart = () => apiGet('/v1/cart');
+export const apiAddCartItem = (data) => apiPost('/v1/cart/items', data);
+export const apiUpdateCartItem = (itemId, data) => apiPut(`/v1/cart/items/${itemId}`, data);
+export const apiRemoveCartItem = (itemId) => apiDelete(`/v1/cart/items/${itemId}`);
+export const apiClearCart = () => apiDelete('/v1/cart');
+
 // ─── Products Module ──────────────────────────────────────────────────────────
 
 export const fetchProducts = (params = {}) => apiGet('/v1/products', params);

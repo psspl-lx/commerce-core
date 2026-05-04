@@ -82,17 +82,11 @@ function ProductDetails() {
     setAddingToBag(true);
     setBagMsg('');
     try {
-      await addToCart({
-        productVariantId: selectedVariant.id,
-        product,
-        variant: selectedVariant,
-        quantity: 1,
-        price: product.offer_price,
-      });
+      await addToCart({ productVariantId: selectedVariant.id, quantity: 1 });
       setBagMsg('Added to bag!');
       setTimeout(() => setBagMsg(''), 3000);
-    } catch {
-      setBagMsg('Failed to add to bag. Try again.');
+    } catch (err) {
+      setBagMsg(err?.message === 'Login required' ? 'Please sign in to add to bag.' : 'Failed to add to bag. Try again.');
     } finally {
       setAddingToBag(false);
     }
