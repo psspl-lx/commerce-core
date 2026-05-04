@@ -109,4 +109,10 @@ export const fetchCategoryBySlug = (slug) => apiGet(`/v1/categories/${slug}`);
 
 export const fetchBanners = (type) => apiGet('/v1/banners', type ? { type } : {});
 
+// ─── Products Module ──────────────────────────────────────────────────────────
+
+export const fetchProducts = (params = {}) => apiGet('/v1/products', params);
+export const fetchProductFilters = (category) => apiGet('/v1/products/filters', category ? { category } : {});
+export const fetchProductBySlug = (slug) => apiGet(`/v1/products/${slug}`);
+
 export default api;

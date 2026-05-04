@@ -6,26 +6,33 @@ import './ProductCard.css';
  * ProductCard Component — Ajio-style product tile.
  *
  * Props:
- *  - product: { id, name, brand, offer_price, actual_price,
- *               discount_percentage, rating, rating_count,
- *               image_url, badge }
+ *  - product: { slug, name, brand, offer_price, base_price,
+ *               discount_percent, rating, rating_count,
+ *               primary_image | image_url, wishlisted }
  *  - onWishlist: function(product) — called when wishlist icon clicked
+ *  - wishlisted: boolean — fill heart if true
  */
-function ProductCard({ product, onWishlist }) {
+function ProductCard({ product, onWishlist, wishlisted = false }) {
   const {
+    slug,
     id,
     name = 'Product Name',
     brand = 'BRAND',
     offer_price = 0,
-    actual_price = null,
-    discount_percentage = null,
+    base_price    = null,
+    actual_price  = null,         // legacy alias
+    discount_percent    = null,
+    discount_percentage = null,   // legacy alias
     rating = null,
     rating_count = null,
-    image_url = null,
-    badge = null, // 'bestseller' | 'new' | 'sale' | null
+    primary_image = null,
+    image_url     = null,         // legacy alias
   } = product;
 
-  const detailUrl = ROUTES.PRODUCT_DETAILS.replace(':id', id);
+  const imgSrc       = primary_image || image_url;
+  const crossedPrice = base_price || actual_price;
+  const discPct      = discount_percent ?? discount_percentage;
+  const detailUrl    = ROUTES.PRODUCT_DETAILS.replace(':slug', slug || id);
 
   const handleWishlist = (e) => {
     e.preventDefault(); // Prevent navigating to product
@@ -33,13 +40,13 @@ function ProductCard({ product, onWishlist }) {
   };
 
   return (
-    <Link to={detailUrl} className="product-card" id={`product-card-${id}`}>
+    <Link to={detailUrl} className="product-card" id={`product-card-${slug || id}`}>
       {/* ── Image ── */}
       <div className="product-card__img-wrap">
-        {image_url ? (
+        {imgSrc ? (
           <img
             className="product-card__img"
-            src={image_url}
+            src={imgSrc}
             alt={name}
             loading="lazy"
           />
@@ -49,24 +56,17 @@ function ProductCard({ product, onWishlist }) {
           </div>
         )}
 
-        {/* Badge */}
-        {badge && (
-          <span className={`product-card__badge product-card__badge--${badge}`}>
-            {badge === 'bestseller' ? 'Bestseller' : badge === 'new' ? 'New' : 'Sale'}
-          </span>
-        )}
-
         {/* Wishlist icon */}
         <button
-          className="product-card__wishlist-btn"
+          className={`product-card__wishlist-btn${wishlisted ? ' wishlisted' : ''}`}
           onClick={handleWishlist}
-          aria-label={`Add ${name} to wishlist`}
-          id={`wishlist-btn-${id}`}
+          aria-label={wishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+          id={`wishlist-btn-${slug || id}`}
         >
           <svg
             className="product-card__wishlist-icon"
             viewBox="0 0 24 24"
-            fill="none"
+            fill={wishlisted ? 'currentColor' : 'none'}
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
@@ -80,21 +80,21 @@ function ProductCard({ product, onWishlist }) {
 
       {/* ── Info ── */}
       <div className="product-card__info">
-        <p className="product-card__brand">{brand}</p>
+        <p className="product-card__brand">{brand.toUpperCase()}</p>
         <p className="product-card__name">{name}</p>
 
         <div className="product-card__price-row">
           <span className="product-card__offer-price">
             ₹{Number(offer_price).toLocaleString('en-IN')}
           </span>
-          {actual_price && Number(actual_price) > Number(offer_price) && (
+          {crossedPrice && Number(crossedPrice) > Number(offer_price) && (
             <span className="product-card__actual-price">
-              ₹{Number(actual_price).toLocaleString('en-IN')}
+              ₹{Number(crossedPrice).toLocaleString('en-IN')}
             </span>
           )}
-          {discount_percentage > 0 && (
+          {discPct > 0 && (
             <span className="product-card__discount">
-              ({discount_percentage}% OFF)
+              ({Math.round(discPct)}% OFF)
             </span>
           )}
         </div>

@@ -24,7 +24,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   PRODUCTS: '/products',
-  PRODUCT_DETAILS: '/products/:id',
+  PRODUCT_DETAILS: '/products/:slug',
   CART: '/cart',
   CHECKOUT: '/checkout',
   TERMS: '/terms',
