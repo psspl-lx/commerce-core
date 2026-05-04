@@ -9,32 +9,38 @@ Create a PostgreSQL table definition with all constraints, indexes, and the corr
 `/Users/psspl/Documents/Psspl/FullStack/AjioClone/AjioClone-Backend/src/models/`
 
 ## Strict Schema Rules
-1. EVERY table MUST have: `id SERIAL PRIMARY KEY`
-2. EVERY table MUST have: `created_at TIMESTAMPTZ DEFAULT NOW()`
-3. Foreign keys MUST have `ON DELETE CASCADE` or `ON DELETE SET NULL` as appropriate
-4. NOT NULL on all required columns
-5. Use `NUMERIC(10,2)` for prices — never `FLOAT`
-6. Use `VARCHAR(n)` with appropriate limits — never unbounded `TEXT` for short fields
-7. Create indexes on: all foreign keys, columns used in WHERE/ORDER BY/search
-8. NEVER use `SELECT *` in model query functions — always list explicit columns
+1. EVERY table MUST have these compulsory fields:
+   - `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`
+   - `status VARCHAR(50) DEFAULT 'active'`
+   - `created_by UUID REFERENCES users(id)` (nullable if self-registration)
+   - `created_at TIMESTAMPTZ DEFAULT NOW()`
+   - `updated_at TIMESTAMPTZ DEFAULT NOW()`
+2. Foreign keys MUST have `ON DELETE CASCADE` or `ON DELETE SET NULL` as appropriate
+3. NOT NULL on all required columns
+4. Use `NUMERIC(10,2)` for prices — never `FLOAT`
+5. Use `VARCHAR(n)` with appropriate limits — never unbounded `TEXT` for short fields
+6. Create indexes on: all foreign keys, columns used in WHERE/ORDER BY/search
+7. NEVER use `SELECT *` in model query functions — always list explicit columns
 
 ## SQL Template
 
 ```sql
 -- Create table
 CREATE TABLE IF NOT EXISTS table_name (
-  id          SERIAL PRIMARY KEY,
-  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name        VARCHAR(255) NOT NULL,
   description TEXT,
   price       NUMERIC(10,2) NOT NULL,
-  is_active   BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  status      VARCHAR(50) DEFAULT 'active',
+  created_by  UUID REFERENCES users(id),
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_table_name_user_id  ON table_name(user_id);
-CREATE INDEX IF NOT EXISTS idx_table_name_is_active ON table_name(is_active);
+CREATE INDEX IF NOT EXISTS idx_table_name_status ON table_name(status);
 ```
 
 ## Model File Template

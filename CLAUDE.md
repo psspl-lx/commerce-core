@@ -81,7 +81,7 @@ src/
 ### API Service Rules
 
 - **ALL** API calls MUST go through `src/services/api.js` only
-- Axios base URL from `import.meta.env.VITE_API_URL` — **never** hardcode URLs
+- Axios base URL from `import.meta.env.VITE_API_BASE_URL` — **never** hardcode URLs
 - **NEVER** call `fetch()` or `axios` directly inside components
 - JWT tokens attached via Axios request interceptors only
 - Handle 401 centrally in interceptor (auto-logout + redirect to `/login`)
@@ -99,7 +99,7 @@ src/
 - **NEVER** commit `.env` — always maintain `.env.example`
 - Required:
   ```
-  VITE_API_URL=http://localhost:5000
+  VITE_API_BASE_URL=http://localhost:5000/api
   ```
 
 ### Routing Rules
@@ -152,7 +152,11 @@ src/
 │   ├── orderService.js
 │   ├── categoryService.js
 │   └── bannerService.js
+├── migrations/                # ordered SQL migration files — run manually in sequence
+│   ├── 001_create_users_table.sql
+│   └── 002_add_mobile_auth.sql
 ├── utils/
+│   ├── AppError.js            # custom error class with statusCode
 │   ├── logger.js              # application-level logger
 │   └── responseHandler.js     # centralized response formatter
 ├── app.js                     # Express setup (middleware order + routes)
@@ -183,8 +187,10 @@ src/
 ### Middleware Order in `app.js`
 
 ```
-helmet → cors → morgan → express.json() → routes → notFoundMiddleware → errorMiddleware
+cors → OPTIONS preflight handler → helmet → morgan → express.json() → routes → notFoundMiddleware → errorMiddleware
 ```
+
+> **Note:** CORS must be registered **before** helmet in Express 5 to ensure CORS headers are present on preflight responses. The manual OPTIONS handler runs immediately after `cors()` to guarantee headers on all preflight requests.
 
 ### Environment Variables (Backend)
 
@@ -199,7 +205,7 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
   DB_PASSWORD=your_db_password
   DB_NAME=commerce_core_db
   JWT_SECRET=your_jwt_secret_key
-  JWT_EXPIRES_IN=1d
+  JWT_EXPIRES_IN=7d
   NODE_ENV=development
   ```
 
@@ -223,15 +229,18 @@ helmet → cors → morgan → express.json() → routes → notFoundMiddleware 
 
 ```sql
 CREATE TABLE users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name VARCHAR(100) NOT NULL,
-  email VARCHAR(150) UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  status VARCHAR(50) DEFAULT 'active',
-  created_by UUID REFERENCES users(id),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name            VARCHAR(100),                    -- nullable: set during OTP setup
+  email           VARCHAR(150) UNIQUE,             -- nullable: optional in OTP flow
+  password_hash   TEXT,                            -- nullable: OTP flow does not use passwords
+  mobile_number   VARCHAR(20) UNIQUE,              -- primary identifier in OTP auth flow
+  gender          VARCHAR(20),                     -- nullable: set during OTP setup
+  status          VARCHAR(50) DEFAULT 'active',
+  created_by      UUID REFERENCES users(id),
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- Indexes: idx_users_email, idx_users_mobile
 
 CREATE TABLE categories (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -340,8 +349,8 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 
 | Method | Endpoint                    | Auth | Description              |
 |--------|-----------------------------|------|--------------------------|
-| POST   | /api/v1/auth/register       | No   | Register new user        |
-| POST   | /api/v1/auth/login          | No   | Login → get JWT          |
+| POST   | /api/v1/auth/request-otp    | No   | Send OTP to mobile number |
+| POST   | /api/v1/auth/verify-otp     | No   | Verify OTP → get JWT     |
 | GET    | /api/v1/products            | No   | List products (filtered) |
 | GET    | /api/v1/products/:id        | No   | Get single product       |
 | POST   | /api/v1/cart/add            | Yes  | Add item to cart         |
@@ -446,12 +455,15 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 
 ## 13. Authentication Rules
 
-- JWT via `jsonwebtoken` — expiry from `JWT_EXPIRES_IN` env var (e.g., `1d`)
-- bcrypt with salt rounds ≥ 10 for password hashing
-- JWT payload: `{ id, email, role }` — NO passwords or sensitive data
-- `authMiddleware.js`: extract Bearer token → verify with `JWT_SECRET` → attach `req.user` → return `401` on failure
+- Auth uses **Mobile OTP** flow — no email/password registration (see §28)
+- JWT via `jsonwebtoken` — expiry from `JWT_EXPIRES_IN` env var (default: `7d`)
+- JWT payload: `{ id }` (user UUID only) — authMiddleware fetches fresh user from DB on each request
+- `authMiddleware.js`: extract Bearer token → verify with `JWT_SECRET` → `userModel.findUserById` → attach `req.user` → return `401` on failure
+- bcrypt is available for any future password feature but is **not used in the current OTP flow**
 - **NEVER** store or return `password_hash` in any API response
-- Frontend stores token in `localStorage` (acceptable for MVP)
+- OTP stored in server-side in-memory Map with 5-minute TTL — replace with Redis for production
+- Dev bypass: OTP `'1234'` always passes verification (remove for production)
+- Frontend stores token in `localStorage` under key `commercecore_auth_token` (acceptable for MVP)
 
 ---
 
@@ -612,7 +624,7 @@ refactor: extract auth logic to service layer
 
 - `.env` → real values, NEVER committed, in `.gitignore`
 - `.env.example` → placeholders, ALWAYS committed
-- Frontend: `VITE_API_URL=http://localhost:5000`
+- Frontend: `VITE_API_BASE_URL=http://localhost:5000/api`
 - Backend: `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV`
 
 ---
@@ -634,7 +646,7 @@ refactor: extract auth logic to service layer
 
 | ❌ Don't | ✅ Do Instead |
 |---------|--------------|
-| Hardcode API URLs | Use `VITE_API_URL` via `api.js` |
+| Hardcode API URLs | Use `VITE_API_BASE_URL` via `api.js` |
 | Write SQL in controllers | Models → called by services |
 | Write logic in routes | Use service layer |
 | Return raw DB errors | Use errorMiddleware + AppError |
@@ -739,5 +751,5 @@ The authentication uses a **Mobile Number + OTP** flow (matching Ajio):
 
 ---
 
-*Last Updated: 2026-05-01 | Version: 1.3.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5174)*
+*Last Updated: 2026-05-04 | Version: 1.4.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5174)*
 
