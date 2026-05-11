@@ -1,53 +1,139 @@
-import { useState, useContext, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useState, useContext, useEffect, useRef, useCallback } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { WishlistContext } from '../context/WishlistContext';
-import { fetchProductBySlug } from '../services/api';
+import { fetchProductBySlug, fetchProducts } from '../services/api';
 import { ROUTES } from '../utils/constants';
+import ProductCard from '../components/ProductCard';
+import ReviewSection from '../components/ReviewSection';
 import './ProductDetails.css';
+
+const NO_IMG = 'http://localhost:5000/images/icons/no-image.svg';
+
+function saveRecentlyViewed(product) {
+  try {
+    const item = {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      brand: product.brand,
+      offer_price: product.offer_price,
+      base_price: product.base_price,
+      actual_price: product.base_price,
+      discount_percent: product.discount_percent,
+      image_url: product.primary_image || product.image_url || null,
+    };
+    const existing = JSON.parse(localStorage.getItem('cc_recently_viewed') || '[]');
+    const updated = [item, ...existing.filter((x) => x.id !== product.id)].slice(0, 8);
+    localStorage.setItem('cc_recently_viewed', JSON.stringify(updated));
+  } catch (_) {}
+}
+
+function getRecentlyViewed(excludeId) {
+  try {
+    return JSON.parse(localStorage.getItem('cc_recently_viewed') || '[]')
+      .filter((x) => x.id !== excludeId)
+      .slice(0, 4);
+  } catch (_) {
+    return [];
+  }
+}
 
 function ProductDetails() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const { addToCart }   = useContext(CartContext);
   const wishlistCtx     = useContext(WishlistContext);
 
-  const [product, setProduct]         = useState(null);
-  const [loading, setLoading]         = useState(true);
-  const [error, setError]             = useState(null);
+  const [product, setProduct]                 = useState(null);
+  const [loading, setLoading]                 = useState(true);
+  const [error, setError]                     = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [selectedColor, setSelectedColor]     = useState(null);
   const [activeImage, setActiveImage]         = useState(0);
   const [addingToBag, setAddingToBag]         = useState(false);
   const [bagMsg, setBagMsg]                   = useState('');
+  const [shareMsg, setShareMsg]               = useState('');
+  const [similarProducts, setSimilarProducts] = useState([]);
+  const [recentProducts, setRecentProducts]   = useState([]);
+  const [zoomPos, setZoomPos]                 = useState(null);
+
+  const imgWrapRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setActiveImage(0);
+    setSimilarProducts([]);
+    setZoomPos(null);
+
     fetchProductBySlug(slug)
       .then((res) => {
         if (!cancelled) {
           const p = res.data.data;
           setProduct(p);
+          saveRecentlyViewed(p);
+          setRecentProducts(getRecentlyViewed(p.id));
+
           if (p.variants?.length) {
-            const firstVariant = p.variants[0];
-            setSelectedVariant(firstVariant);
-            setSelectedColor(firstVariant.color);
+            setSelectedVariant(p.variants[0]);
+            setSelectedColor(p.variants[0].color);
+          }
+
+          if (p.category_slug || p.category_id) {
+            fetchProducts({
+              ...(p.category_slug ? { category: p.category_slug } : {}),
+              ...(p.category_id   ? { category_id: p.category_id } : {}),
+              limit: 5,
+              page: 1,
+            })
+              .then((r) => {
+                if (!cancelled) {
+                  setSimilarProducts(
+                    (r.data.data || []).filter((x) => x.id !== p.id).slice(0, 4)
+                  );
+                }
+              })
+              .catch(() => {});
           }
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err?.response?.status === 404 ? 'Product not found.' : 'Failed to load product.');
+          setError(
+            err?.response?.status === 404
+              ? 'Product not found.'
+              : 'Failed to load product.'
+          );
         }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
+
     return () => { cancelled = true; };
   }, [slug]);
 
-  const getVariantsForColor = (color) =>
-    product?.variants?.filter((v) => v.color === color) || [];
+  const handleMouseMove = useCallback((e) => {
+    if (!imgWrapRef.current) return;
+    const rect = imgWrapRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomPos({ x, y });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => setZoomPos(null), []);
+
+  const handleShare = useCallback(async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: product?.name, url }); } catch (_) {}
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareMsg('Copied!');
+        setTimeout(() => setShareMsg(''), 2000);
+      } catch (_) {}
+    }
+  }, [product]);
 
   const getUniqueColors = () => {
     if (!product?.variants) return [];
@@ -64,23 +150,15 @@ function ProductDetails() {
 
   const handleColorSelect = (color) => {
     setSelectedColor(color);
-    const firstVariantOfColor = product.variants.find((v) => v.color === color);
-    setSelectedVariant(firstVariantOfColor || null);
+    const first = product.variants.find((v) => v.color === color);
+    setSelectedVariant(first || null);
   };
 
-  const handleSizeSelect = (variant) => {
-    setSelectedVariant(variant);
-  };
+  const handleSizeSelect = (variant) => setSelectedVariant(variant);
 
   const handleAddToBag = async () => {
-    if (!selectedVariant) {
-      setBagMsg('Please select a size.');
-      return;
-    }
-    if (selectedVariant.stock_qty === 0) {
-      setBagMsg('This variant is out of stock.');
-      return;
-    }
+    if (!selectedVariant) { setBagMsg('Please select a size.'); return; }
+    if (selectedVariant.stock_qty === 0) { setBagMsg('This variant is out of stock.'); return; }
     setAddingToBag(true);
     setBagMsg('');
     try {
@@ -88,7 +166,11 @@ function ProductDetails() {
       setBagMsg('Added to bag!');
       setTimeout(() => setBagMsg(''), 3000);
     } catch (err) {
-      setBagMsg(err?.message === 'Login required' ? 'Please sign in to add to bag.' : 'Failed to add to bag. Try again.');
+      setBagMsg(
+        err?.message === 'Login required'
+          ? 'Please sign in to add to bag.'
+          : 'Failed to add to bag. Try again.'
+      );
     } finally {
       setAddingToBag(false);
     }
@@ -108,7 +190,7 @@ function ProductDetails() {
     );
   }
 
-  /* ── 404 / ERROR ── */
+  /* ── ERROR / 404 ── */
   if (error || !product) {
     return (
       <main className="pdp pdp--error">
@@ -120,11 +202,17 @@ function ProductDetails() {
 
   const images = product.images?.length
     ? product.images
-    : [{ image_url: null }];
+    : product.image_url
+      ? [{ image_url: product.image_url }]
+      : [{ image_url: NO_IMG }];
 
-  const uniqueColors = getUniqueColors();
+  const uniqueColors         = getUniqueColors();
   const sizesForCurrentColor = selectedColor ? getSizesForColor(selectedColor) : [];
-  const isOOS = !product.variants?.some((v) => v.stock_qty > 0);
+  const isOOS                = !product.variants?.some((v) => v.stock_qty > 0);
+
+  const zoomImgStyle = zoomPos
+    ? { transform: 'scale(1.85)', transformOrigin: `${zoomPos.x}% ${zoomPos.y}%` }
+    : {};
 
   return (
     <main className="pdp">
@@ -159,26 +247,52 @@ function ProductDetails() {
                   onClick={() => setActiveImage(i)}
                   aria-label={`View image ${i + 1}`}
                 >
-                  {img.image_url
-                    ? <img src={img.image_url} alt={`${product.name} ${i + 1}`} loading="lazy" />
-                    : <div className="pdp__thumb-placeholder" />}
+                  <img
+                    src={img.image_url || NO_IMG}
+                    alt={`${product.name} view ${i + 1}`}
+                    loading="lazy"
+                    onError={(e) => { e.target.src = NO_IMG; }}
+                  />
                 </button>
               ))}
             </div>
           )}
-          <div className="pdp__main-img-wrap">
-            {images[activeImage]?.image_url
-              ? <img src={images[activeImage].image_url} alt={product.name} className="pdp__main-img" />
-              : <div className="pdp__main-img-placeholder">NO IMAGE</div>}
+
+          <div
+            className="pdp__main-img-wrap"
+            ref={imgWrapRef}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+          >
+            <img
+              src={images[activeImage]?.image_url || NO_IMG}
+              alt={product.name}
+              className="pdp__main-img"
+              style={zoomImgStyle}
+              onError={(e) => { e.target.src = NO_IMG; }}
+            />
           </div>
         </div>
 
         {/* ── Info Panel ── */}
         <div className="pdp__info">
-          <p className="pdp__brand">{product.brand.toUpperCase()}</p>
+          <div className="pdp__brand-share-row">
+            <p className="pdp__brand">{product.brand.toUpperCase()}</p>
+            <button className="pdp__share-btn" onClick={handleShare} aria-label="Share this product">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              {shareMsg || 'Share'}
+            </button>
+          </div>
+
           <h1 className="pdp__name">{product.name}</h1>
 
-          {/* Rating */}
           {product.rating > 0 && (
             <div className="pdp__rating">
               <span className="pdp__rating-star">★</span>
@@ -187,7 +301,6 @@ function ProductDetails() {
             </div>
           )}
 
-          {/* Price */}
           <div className="pdp__price-block">
             <span className="pdp__offer-price">₹{Number(product.offer_price).toLocaleString('en-IN')}</span>
             {product.base_price > product.offer_price && (
@@ -230,10 +343,7 @@ function ProductDetails() {
                 {sizesForCurrentColor.map((v) => (
                   <button
                     key={v.id}
-                    className={`pdp__size-btn
-                      ${selectedVariant?.id === v.id ? ' active' : ''}
-                      ${v.stock_qty === 0 ? ' oos' : ''}
-                    `}
+                    className={`pdp__size-btn${selectedVariant?.id === v.id ? ' active' : ''}${v.stock_qty === 0 ? ' oos' : ''}`}
                     disabled={v.stock_qty === 0}
                     onClick={() => handleSizeSelect(v)}
                     title={v.stock_qty === 0 ? 'Out of stock' : `Size ${v.size}`}
@@ -246,7 +356,6 @@ function ProductDetails() {
             </div>
           )}
 
-          {/* Bag message */}
           {bagMsg && (
             <p className={`pdp__bag-msg${bagMsg.includes('Added') ? ' pdp__bag-msg--success' : ' pdp__bag-msg--error'}`}>
               {bagMsg}
@@ -259,20 +368,27 @@ function ProductDetails() {
               className="pdp__add-to-bag-btn"
               onClick={handleAddToBag}
               disabled={addingToBag || isOOS}
-              id="add-to-bag-btn"
             >
               {isOOS ? 'OUT OF STOCK' : addingToBag ? 'ADDING...' : 'ADD TO BAG'}
             </button>
             <button
               className={`pdp__wishlist-btn${wishlistCtx?.isWishlisted(product.id) ? ' wishlisted' : ''}`}
-              id="add-to-wishlist-btn"
               onClick={() => wishlistCtx?.toggleWishlist(product.id)}
             >
-              {wishlistCtx?.isWishlisted(product.id) ? '♥' : '♡'} &nbsp; WISHLIST
+              {wishlistCtx?.isWishlisted(product.id) ? '♥' : '♡'}&nbsp; WISHLIST
             </button>
           </div>
 
-          {/* Description Accordion */}
+          {/* Return Policy Strip */}
+          <div className="pdp__return-strip">
+            <span className="pdp__return-icon" aria-hidden="true">↩</span>
+            <div>
+              <strong>Easy 30-Day Returns</strong>
+              <span> · Free size exchanges on all apparel</span>
+            </div>
+          </div>
+
+          {/* Product Details Accordion */}
           {product.description && (
             <details className="pdp__accordion" open>
               <summary className="pdp__accordion-summary">Product Details</summary>
@@ -280,8 +396,53 @@ function ProductDetails() {
             </details>
           )}
 
+          {/* Delivery & Returns Accordion */}
+          <details className="pdp__accordion">
+            <summary className="pdp__accordion-summary">Delivery &amp; Returns</summary>
+            <ul className="pdp__delivery-list">
+              <li>Free delivery on orders above ₹999</li>
+              <li>Easy 30-day returns from date of delivery</li>
+              <li>Free size exchange on all apparel</li>
+              <li>Estimated delivery in 3–7 business days</li>
+            </ul>
+          </details>
         </div>
       </div>
+
+      {/* Similar Products */}
+      {similarProducts.length > 0 && (
+        <section className="pdp__horizontal-section">
+          <h2 className="pdp__section-heading">Similar Products</h2>
+          <div className="pdp__horizontal-scroll">
+            {similarProducts.map((p) => (
+              <div key={p.id} className="pdp__horizontal-card">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Recently Viewed */}
+      {recentProducts.length > 0 && (
+        <section className="pdp__horizontal-section">
+          <h2 className="pdp__section-heading">Recently Viewed</h2>
+          <div className="pdp__horizontal-scroll">
+            {recentProducts.map((p) => (
+              <div key={p.id} className="pdp__horizontal-card">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Reviews */}
+      <ReviewSection
+        productId={product.id}
+        productRating={product.rating}
+        productRatingCount={product.rating_count}
+      />
     </main>
   );
 }

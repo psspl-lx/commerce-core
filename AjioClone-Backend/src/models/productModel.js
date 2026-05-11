@@ -1,6 +1,6 @@
 const db = require('../config/db');
 
-const buildProductListQuery = ({ page, limit, category, brand, minPrice, maxPrice, sort, search, inStock }) => {
+const buildProductListQuery = ({ page, limit, category, brand, minPrice, maxPrice, sort, search, inStock, color, discount }) => {
   const params = [];
   const conditions = ["p.status = 'active'"];
 
@@ -29,6 +29,16 @@ const buildProductListQuery = ({ page, limit, category, brand, minPrice, maxPric
     conditions.push(
       `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.stock_qty > 0 AND pv.status = 'active')`
     );
+  }
+  if (color) {
+    params.push(color.toLowerCase());
+    conditions.push(
+      `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND LOWER(pv.color) = $${params.length} AND pv.status = 'active')`
+    );
+  }
+  if (discount !== undefined && discount !== null && discount !== '') {
+    params.push(Number(discount));
+    conditions.push(`p.discount_percent >= $${params.length}`);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -134,7 +144,7 @@ const getProductFilters = async (categorySlug) => {
   }
   const where = `WHERE ${conditions.join(' AND ')}`;
 
-  const [brands, priceRange, sizes] = await Promise.all([
+  const [brands, priceRange, sizes, colors] = await Promise.all([
     db.query(
       `SELECT DISTINCT p.brand FROM products p LEFT JOIN categories c ON c.id = p.category_id ${where} ORDER BY p.brand ASC`,
       params
@@ -151,12 +161,21 @@ const getProductFilters = async (categorySlug) => {
        ORDER BY pv.size`,
       params
     ),
+    db.query(
+      `SELECT DISTINCT pv.color, pv.color_hex FROM product_variants pv
+       JOIN products p ON p.id = pv.product_id
+       LEFT JOIN categories c ON c.id = p.category_id
+       ${where} AND pv.status = 'active' AND pv.color IS NOT NULL
+       ORDER BY pv.color`,
+      params
+    ),
   ]);
 
   return {
     brands: brands.rows.map((r) => r.brand),
     priceRange: { min: parseFloat(priceRange.rows[0].min_price || 0), max: parseFloat(priceRange.rows[0].max_price || 0) },
     sizes: sizes.rows.map((r) => r.size),
+    colors: colors.rows.map((r) => ({ color: r.color, hex: r.color_hex })),
   };
 };
 

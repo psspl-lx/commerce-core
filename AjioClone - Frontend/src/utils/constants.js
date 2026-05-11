@@ -29,6 +29,9 @@ export const ROUTES = {
   CHECKOUT: '/checkout',
   TERMS: '/terms',
   PRIVACY: '/privacy',
+  SALE: '/sale',
+  BRANDS: '/brands',
+  SHOP_CATEGORY: '/shop/:categorySlug',
   NOT_FOUND: '*',
 };
 

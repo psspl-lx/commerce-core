@@ -1,7 +1,8 @@
 const db = require('../config/db');
-const orderModel = require('../models/orderModel');
-const cartModel  = require('../models/cartModel');
-const AppError   = require('../utils/AppError');
+const orderModel  = require('../models/orderModel');
+const cartModel   = require('../models/cartModel');
+const couponModel = require('../models/couponModel');
+const AppError    = require('../utils/AppError');
 
 const FREE_DELIVERY_THRESHOLD = 499;
 const DELIVERY_CHARGE         = 49;
@@ -37,7 +38,7 @@ const removeAddress = async (userId, addressId) => {
 
 // ── Checkout ──────────────────────────────────────────────────────────────────
 
-const placeOrder = async (userId, { addressId, paymentMethod, notes }) => {
+const placeOrder = async (userId, { addressId, paymentMethod, notes, couponCode }) => {
   if (!addressId) throw new AppError('addressId is required', 400);
 
   const addr = await orderModel.getAddressById(addressId, userId);
@@ -48,7 +49,25 @@ const placeOrder = async (userId, { addressId, paymentMethod, notes }) => {
 
   const subtotal       = items.reduce((s, i) => s + Number(i.offer_price) * i.quantity, 0);
   const deliveryCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
-  const totalAmount    = subtotal + deliveryCharge;
+
+  // Apply coupon if provided
+  let couponDiscount = 0;
+  let validatedCouponCode = null;
+  if (couponCode) {
+    const coupon = await couponModel.findByCode(couponCode);
+    if (coupon && coupon.status === 'active' && subtotal >= Number(coupon.min_order_amount)) {
+      if (coupon.discount_type === 'percent') {
+        couponDiscount = (subtotal * Number(coupon.discount_value)) / 100;
+        if (coupon.max_discount_amount) couponDiscount = Math.min(couponDiscount, Number(coupon.max_discount_amount));
+      } else {
+        couponDiscount = Number(coupon.discount_value);
+      }
+      couponDiscount = Math.min(Math.round(couponDiscount * 100) / 100, subtotal);
+      validatedCouponCode = coupon.code;
+    }
+  }
+
+  const totalAmount = Math.max(0, subtotal + deliveryCharge - couponDiscount);
 
   const client = await db.getClient();
   try {
@@ -56,7 +75,13 @@ const placeOrder = async (userId, { addressId, paymentMethod, notes }) => {
 
     const order = await orderModel.createOrder(client, {
       userId, addressId, subtotal, deliveryCharge, totalAmount, paymentMethod, notes,
+      couponCode: validatedCouponCode, couponDiscount,
     });
+
+    // Increment coupon usage count after successful order
+    if (validatedCouponCode) {
+      await couponModel.incrementUsage(validatedCouponCode);
+    }
 
     const orderItems = items.map((i) => ({
       orderId:          order.id,
@@ -107,4 +132,35 @@ const getOrder = async (userId, orderId) => {
   return order;
 };
 
-module.exports = { listAddresses, addAddress, editAddress, removeAddress, placeOrder, listOrders, getOrder };
+const RETURN_WINDOW_DAYS = 30;
+
+const cancelOrder = async (userId, orderId) => {
+  const order = await orderModel.getOrderById(orderId, userId);
+  if (!order) throw new AppError('Order not found', 404);
+  if (!['confirmed', 'processing'].includes(order.order_status))
+    throw new AppError(`Order cannot be cancelled — current status is "${order.order_status}"`, 400);
+
+  const cancelled = await orderModel.cancelOrder(orderId, userId);
+  if (!cancelled) throw new AppError('Cancellation failed. Please try again.', 500);
+  return cancelled;
+};
+
+const createReturn = async (userId, orderId, { reason, comment, returnType }) => {
+  if (!reason) throw new AppError('Return reason is required', 400);
+
+  const order = await orderModel.getOrderById(orderId, userId);
+  if (!order) throw new AppError('Order not found', 404);
+  if (order.order_status !== 'delivered')
+    throw new AppError('Returns can only be requested for delivered orders', 400);
+
+  const daysSinceDelivery = (Date.now() - new Date(order.updated_at).getTime()) / 86400000;
+  if (daysSinceDelivery > RETURN_WINDOW_DAYS)
+    throw new AppError(`Return window of ${RETURN_WINDOW_DAYS} days has passed`, 400);
+
+  if (order.return_request)
+    throw new AppError('A return request already exists for this order', 409);
+
+  return orderModel.createReturn({ orderId, userId, reason, comment, returnType: returnType || 'return' });
+};
+
+module.exports = { listAddresses, addAddress, editAddress, removeAddress, placeOrder, listOrders, getOrder, cancelOrder, createReturn };

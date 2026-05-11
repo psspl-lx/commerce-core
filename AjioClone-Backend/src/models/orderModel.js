@@ -68,13 +68,15 @@ const deleteAddress = async (id, userId) => {
 
 // ── Orders ────────────────────────────────────────────────────────────────────
 
-const createOrder = async (client, { userId, addressId, subtotal, deliveryCharge, totalAmount, paymentMethod, notes }) => {
+const createOrder = async (client, { userId, addressId, subtotal, deliveryCharge, totalAmount, paymentMethod, notes, couponCode, couponDiscount }) => {
   const result = await client.query(
     `INSERT INTO orders
-       (user_id, address_id, subtotal, delivery_charge, total_amount, payment_method, notes, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$1)
+       (user_id, address_id, subtotal, delivery_charge, total_amount, payment_method, notes,
+        coupon_code, coupon_discount, created_by)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$1)
      RETURNING *`,
-    [userId, addressId, subtotal, deliveryCharge, totalAmount, paymentMethod || 'cod', notes || null]
+    [userId, addressId, subtotal, deliveryCharge, totalAmount, paymentMethod || 'cod', notes || null,
+     couponCode || null, couponDiscount || 0]
   );
   return result.rows[0];
 };
@@ -121,7 +123,7 @@ const getOrders = async (userId, { page, limit }) => {
 };
 
 const getOrderById = async (id, userId) => {
-  const [orderResult, itemsResult] = await Promise.all([
+  const [orderResult, itemsResult, returnResult] = await Promise.all([
     db.query(
       `SELECT o.*, ua.full_name, ua.mobile, ua.address_line1, ua.address_line2,
               ua.city, ua.state, ua.pincode, ua.address_type
@@ -135,12 +137,42 @@ const getOrderById = async (id, userId) => {
        FROM order_items WHERE order_id = $1 AND status = 'active' ORDER BY created_at`,
       [id]
     ),
+    db.query(
+      `SELECT id, return_type, reason, comment, status, created_at
+       FROM returns WHERE order_id = $1`,
+      [id]
+    ),
   ]);
   if (!orderResult.rows.length) return null;
-  return { ...orderResult.rows[0], items: itemsResult.rows };
+  return {
+    ...orderResult.rows[0],
+    items: itemsResult.rows,
+    return_request: returnResult.rows[0] || null,
+  };
+};
+
+const cancelOrder = async (id, userId) => {
+  const { rows } = await db.query(
+    `UPDATE orders
+     SET order_status = 'cancelled', updated_at = NOW()
+     WHERE id = $1 AND user_id = $2 AND order_status IN ('confirmed', 'processing')
+     RETURNING *`,
+    [id, userId]
+  );
+  return rows[0] || null;
+};
+
+const createReturn = async ({ orderId, userId, reason, comment, returnType }) => {
+  const { rows } = await db.query(
+    `INSERT INTO returns (order_id, user_id, reason, comment, return_type, created_by)
+     VALUES ($1, $2, $3, $4, $5, $2)
+     RETURNING *`,
+    [orderId, userId, reason, comment || null, returnType || 'return']
+  );
+  return rows[0];
 };
 
 module.exports = {
   getAddresses, getAddressById, createAddress, updateAddress, deleteAddress,
-  createOrder, createOrderItems, getOrders, getOrderById,
+  createOrder, createOrderItems, getOrders, getOrderById, cancelOrder, createReturn,
 };

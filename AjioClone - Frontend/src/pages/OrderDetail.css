@@ -294,3 +294,207 @@
     flex-wrap: wrap;
   }
 }
+
+/* ── Cancel / Return Actions ─────────────────────────────────────────────── */
+
+.od-actions-box {
+  background: var(--color-bg-white, #fff);
+  border: 1px solid var(--color-border, #ebebeb);
+  padding: 16px 20px;
+  margin-bottom: 4px;
+}
+
+.od-action-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--color-border-dark, #ccc);
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-text-secondary, #555);
+  transition: border-color 0.12s, color 0.12s;
+}
+
+.od-action-btn:hover:not(:disabled) {
+  border-color: var(--color-brand, #2c4152);
+  color: var(--color-brand, #2c4152);
+}
+
+.od-action-btn--primary {
+  background: var(--color-primary, #866528);
+  color: #fff;
+  border-color: var(--color-primary, #866528);
+}
+
+.od-action-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-dark, #6b5020);
+  border-color: var(--color-primary-dark, #6b5020);
+  color: #fff;
+}
+
+.od-action-btn--danger {
+  color: var(--color-error, #c0392b);
+  border-color: var(--color-error, #c0392b);
+}
+
+.od-action-btn--danger:hover {
+  background: var(--color-error, #c0392b);
+  color: #fff;
+}
+
+.od-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.od-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.od-confirm-msg {
+  font-size: 14px;
+  color: var(--color-text-secondary, #555);
+  margin: 0;
+}
+
+.od-confirm-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.od-action-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-error, #c0392b);
+}
+
+.od-action-msg {
+  margin: 8px 0 0;
+  font-size: 13px;
+  padding: 7px 12px;
+}
+
+.od-action-msg.success {
+  background: #f0fff4;
+  color: var(--color-success, #27ae60);
+}
+
+.od-action-msg.error {
+  background: #fff0f0;
+  color: var(--color-error, #c0392b);
+}
+
+/* Return status badge */
+.od-return-status {
+  background: var(--color-bg-white, #fff);
+  border: 1px solid var(--color-border, #ebebeb);
+  padding: 14px 20px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.od-return-status__badge {
+  background: var(--color-brand, #2c4152);
+  color: #fff;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.od-return-status__type {
+  color: var(--color-text-secondary, #555);
+}
+
+/* Return form */
+.od-return-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.od-return-form__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-brand, #2c4152);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.od-return-form__row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.od-return-form__label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted, #999);
+}
+
+.od-return-form__select,
+.od-return-form__textarea {
+  border: 1px solid var(--color-border-dark, #ccc);
+  background: var(--color-bg-white, #fff);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--color-text-primary, #222);
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.od-return-form__select:focus,
+.od-return-form__textarea:focus {
+  border-color: var(--color-brand, #2c4152);
+}
+
+.od-return-type-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.od-type-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-dark, #ccc);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-text-secondary, #555);
+  transition: all 0.12s;
+}
+
+.od-type-btn.active {
+  border-color: var(--color-brand, #2c4152);
+  background: var(--color-brand, #2c4152);
+  color: #fff;
+}
+
+.od-return-form__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Coupon discount row */
+.od-price-row--discount {
+  color: var(--color-success, #27ae60);
+}

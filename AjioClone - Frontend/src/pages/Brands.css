@@ -1,0 +1,201 @@
+/* ============================================================
+   Brands Directory — /brands
+   ============================================================ */
+
+/* Hero */
+.brands-hero {
+  background: var(--color-brand, #2C4152);
+  padding: 48px 24px 40px;
+  text-align: center;
+  color: #fff;
+}
+
+.brands-hero__title {
+  font-family: var(--font-body, 'Source Sans Pro', sans-serif);
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin: 0 0 8px;
+}
+
+.brands-hero__sub {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0;
+}
+
+/* Body */
+.brands-body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* Search */
+.brands-search-wrap {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto 28px;
+}
+
+.brands-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.brands-search {
+  width: 100%;
+  padding: 11px 40px 11px 36px;
+  border: 1px solid var(--color-border-dark, #bbb);
+  background: #fff;
+  font-size: 14px;
+  font-family: var(--font-body, 'Source Sans Pro', sans-serif);
+  color: var(--color-text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.brands-search:focus { border-color: var(--color-brand, #2C4152); }
+
+.brands-search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.brands-search-clear:hover { color: var(--color-text-primary); }
+
+/* Alpha nav */
+.brands-alpha-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 32px;
+  padding: 16px;
+  background: var(--color-bg, #F5F5F5);
+  border: 1px solid var(--color-border);
+}
+
+.brands-alpha-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-brand, #2C4152);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.12s ease;
+}
+
+.brands-alpha-link:hover {
+  background: var(--color-brand, #2C4152);
+  color: #fff;
+}
+
+/* Groups */
+.brands-groups { display: flex; flex-direction: column; gap: 32px; }
+
+.brands-group { scroll-margin-top: 100px; }
+
+.brands-group__letter {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-text-brand, #2C4152);
+  border-bottom: 2px solid var(--color-brand, #2C4152);
+  padding-bottom: 6px;
+  margin: 0 0 16px;
+  letter-spacing: 0.05em;
+}
+
+.brands-group__list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 900px)  { .brands-group__list { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .brands-group__list { grid-template-columns: repeat(2, 1fr); } }
+
+.brands-item {
+  display: block;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brands-item:hover {
+  border-color: var(--color-primary, #866528);
+  color: var(--color-primary, #866528);
+  background: #faf7f2;
+}
+
+/* Skeleton */
+.brands-loading { display: flex; flex-direction: column; gap: 32px; }
+
+.brands-skeleton-group {}
+
+.brands-skeleton-letter {
+  height: 20px;
+  width: 32px;
+  background: #e0e0e0;
+  margin-bottom: 14px;
+  animation: brands-shimmer 1.4s ease infinite;
+}
+
+.brands-skeleton-items {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.brands-skeleton-item {
+  height: 38px;
+  background: #e0e0e0;
+  animation: brands-shimmer 1.4s ease infinite;
+}
+
+@keyframes brands-shimmer {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1; }
+}
+
+/* Empty */
+.brands-empty {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .brands-hero  { padding: 36px 16px 28px; }
+  .brands-body  { padding: 20px 12px 40px; }
+  .brands-skeleton-items { grid-template-columns: repeat(2, 1fr); }
+}

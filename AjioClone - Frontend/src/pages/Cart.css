@@ -198,6 +198,16 @@
 
 .cart-item__remove-btn:hover { color: var(--color-error); }
 
+/* ── Empty State image ───────────────────────────────────── */
+
+.cart-page__empty-img {
+  width: 140px;
+  height: auto;
+  margin: 0 auto 20px;
+  display: block;
+  opacity: 0.8;
+}
+
 /* ── Summary Column ─────────────────────────────────────── */
 
 .cart-page__summary {
@@ -287,6 +297,150 @@
 
 .cart-summary__proceed-btn:hover {
   background: var(--color-primary-dark);
+}
+
+/* ── Coupon Block ────────────────────────────────────────── */
+
+.cart-coupon {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.cart-coupon__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 8px;
+}
+
+.cart-coupon__form {
+  display: flex;
+  gap: 0;
+}
+
+.cart-coupon__input {
+  flex: 1;
+  border: 1px solid var(--color-border-dark);
+  border-right: none;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: var(--font-body, 'Source Sans Pro', sans-serif);
+  color: var(--color-text-primary);
+  background: none;
+  outline: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cart-coupon__input::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.cart-coupon__apply-btn {
+  padding: 8px 14px;
+  background: var(--color-brand);
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  font-family: var(--font-body, 'Source Sans Pro', sans-serif);
+  transition: background 0.12s;
+}
+
+.cart-coupon__apply-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+}
+
+.cart-coupon__apply-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cart-coupon__applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f0fff4;
+  border: 1px solid #b7ebc6;
+}
+
+.cart-coupon__applied-tag {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.cart-coupon__check {
+  color: var(--color-success);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.cart-coupon__saved {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.cart-coupon__remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.12s;
+}
+
+.cart-coupon__remove-btn:hover { color: var(--color-error); }
+
+.cart-coupon__error {
+  font-size: 12px;
+  color: var(--color-error);
+  margin: 6px 0 0;
+}
+
+/* Coupon discount row in summary */
+.cart-summary__row--coupon {
+  color: var(--color-success);
+}
+
+/* ── Trust Badges ────────────────────────────────────────── */
+
+.cart-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.cart-trust__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.cart-trust__icon {
+  font-size: 15px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cart-trust__label {
+  font-weight: 500;
 }
 
 /* ── Empty State ─────────────────────────────────────────── */

@@ -2,26 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import useCategories from '../hooks/useCategories';
 import './CategoryStrip.css';
 
-const CATEGORY_ICONS = {
-  men:        '👔',
-  women:      '👗',
-  kids:       '🧒',
-  footwear:   '👟',
-  sports:     '⚽',
-  accessories:'👜',
-  ethnic:     '🥻',
-  western:    '👖',
-  dresses:    '💃',
-  tops:       '👕',
+const CATEGORY_FALLBACK_ICONS = {
+  men: '👔', women: '👗', kids: '🧒', footwear: '👟',
+  sports: '⚽', accessories: '👜', ethnic: '🥻', western: '👖', dresses: '💃', tops: '👕',
 };
 
 const CategoryStrip = () => {
   const { categories, loading, error } = useCategories();
   const navigate = useNavigate();
-
-  const handleClick = (slug) => {
-    navigate(`/products?category=${slug}`);
-  };
 
   if (loading) {
     return (
@@ -42,12 +30,30 @@ const CategoryStrip = () => {
           <button
             key={cat.id}
             className="category-strip__item"
-            onClick={() => handleClick(cat.slug)}
+            onClick={() => navigate(`/products?category=${cat.slug}`)}
             aria-label={`Browse ${cat.name}`}
           >
-            <span className="category-strip__icon" aria-hidden="true">
-              {CATEGORY_ICONS[cat.slug] || '🏷️'}
-            </span>
+            <div className="category-strip__img-wrap">
+              {cat.image_url ? (
+                <img
+                  src={cat.image_url}
+                  alt={cat.name}
+                  className="category-strip__img"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextSibling.style.display = 'flex';
+                  }}
+                />
+              ) : null}
+              <span
+                className="category-strip__icon-fallback"
+                aria-hidden="true"
+                style={{ display: cat.image_url ? 'none' : 'flex' }}
+              >
+                {CATEGORY_FALLBACK_ICONS[cat.slug] || '🏷️'}
+              </span>
+            </div>
             <span className="category-strip__label">{cat.name}</span>
           </button>
         ))}

@@ -1,5 +1,5 @@
 import { useContext, useState, useEffect, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { ROUTES } from '../utils/constants';
 import {
@@ -16,7 +16,9 @@ const EMPTY_ADDR = {
 
 function Checkout() {
   const { totals, items, itemCount } = useContext(CartContext);
-  const navigate = useNavigate();
+  const navigate  = useNavigate();
+  const location  = useLocation();
+  const couponCode = location.state?.couponCode || null;
 
   const [step, setStep]               = useState(0);
   const [addresses, setAddresses]     = useState([]);
@@ -96,7 +98,11 @@ function Checkout() {
     setPlacing(true);
     setPlaceError('');
     try {
-      const res = await apiPlaceOrder({ addressId: selectedAddr, paymentMethod });
+      const res = await apiPlaceOrder({
+        addressId: selectedAddr,
+        paymentMethod,
+        ...(couponCode ? { couponCode } : {}),
+      });
       setPlacedOrder(res.data.data);
     } catch (err) {
       setPlaceError(err.response?.data?.message || 'Failed to place order. Please try again.');

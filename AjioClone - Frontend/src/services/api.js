@@ -135,6 +135,19 @@ export const apiRemoveFromWishlist = (productId) => apiDelete(`/v1/wishlist/${pr
 export const fetchProfile = () => apiGet('/v1/account/profile');
 export const apiUpdateProfile = (data) => apiPut('/v1/account/profile', data);
 
+// ─── Reviews Module ───────────────────────────────────────────────────────────
+
+export const fetchProductReviews = (productId, params = {}) =>
+  apiGet(`/v1/products/${productId}/reviews`, params);
+
+export const apiSubmitReview = (productId, data) =>
+  apiPost(`/v1/products/${productId}/reviews`, data);
+
+// ─── Coupons Module ───────────────────────────────────────────────────────────
+
+export const apiValidateCoupon = (code, subtotal) =>
+  apiPost('/v1/coupons/validate', { code, subtotal });
+
 // ─── Orders Module ────────────────────────────────────────────────────────────
 
 export const fetchAddresses = () => apiGet('/v1/orders/addresses');
@@ -144,6 +157,8 @@ export const apiDeleteAddress = (addressId) => apiDelete(`/v1/orders/addresses/$
 
 export const apiPlaceOrder = (data) => apiPost('/v1/orders', data);
 export const fetchOrders = (params = {}) => apiGet('/v1/orders', params);
-export const fetchOrderById = (orderId) => apiGet(`/v1/orders/${orderId}`);
+export const fetchOrderById  = (orderId) => apiGet(`/v1/orders/${orderId}`);
+export const apiCancelOrder  = (orderId) => apiPatch(`/v1/orders/${orderId}/cancel`, {});
+export const apiCreateReturn = (orderId, data) => apiPost(`/v1/orders/${orderId}/returns`, data);
 
 export default api;

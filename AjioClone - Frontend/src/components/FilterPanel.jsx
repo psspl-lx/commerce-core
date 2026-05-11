@@ -9,9 +9,19 @@ const SORT_OPTIONS = [
   { value: 'rating',     label: 'Customer Rating' },
 ];
 
+const DISCOUNT_OPTIONS = [
+  { value: '70', label: '70% and above' },
+  { value: '50', label: '50% and above' },
+  { value: '30', label: '30% and above' },
+  { value: '10', label: '10% and above' },
+];
+
 const FilterPanel = ({ filterOptions = {}, activeFilters = {}, onFilter, onSort, onClear }) => {
-  const { brands = [], sizes = [], priceRange = { min: 0, max: 10000 } } = filterOptions;
-  const hasActiveFilters = !!(activeFilters.brand || activeFilters.min_price || activeFilters.max_price || activeFilters.in_stock);
+  const { brands = [], sizes = [], colors = [], priceRange = { min: 0, max: 10000 } } = filterOptions;
+  const hasActiveFilters = !!(
+    activeFilters.brand || activeFilters.min_price || activeFilters.max_price ||
+    activeFilters.in_stock || activeFilters.discount || activeFilters.color
+  );
 
   return (
     <aside className="filter-panel" aria-label="Product filters">
@@ -121,6 +131,49 @@ const FilterPanel = ({ filterOptions = {}, activeFilters = {}, onFilter, onSort,
           </div>
         </div>
       )}
+
+      {/* Colors */}
+      {colors.length > 0 && (
+        <div className="filter-panel__section">
+          <h3 className="filter-panel__heading">Color</h3>
+          <div className="filter-panel__color-grid">
+            {colors.map(({ color, hex }) => (
+              <button
+                key={color}
+                className={`filter-panel__color-swatch${activeFilters.color === color ? ' active' : ''}`}
+                style={{ background: hex || color }}
+                onClick={() => onFilter('color', activeFilters.color === color ? '' : color)}
+                title={color}
+                aria-label={color}
+                aria-pressed={activeFilters.color === color}
+              />
+            ))}
+          </div>
+          {activeFilters.color && (
+            <p className="filter-panel__color-label">{activeFilters.color}</p>
+          )}
+        </div>
+      )}
+
+      {/* Discount */}
+      <div className="filter-panel__section">
+        <h3 className="filter-panel__heading">Discount</h3>
+        <div className="filter-panel__list">
+          {DISCOUNT_OPTIONS.map(({ value, label }) => (
+            <label key={value} className="filter-panel__radio-label">
+              <input
+                type="radio"
+                name="discount"
+                value={value}
+                checked={activeFilters.discount === value}
+                onChange={() => onFilter('discount', activeFilters.discount === value ? '' : value)}
+                className="filter-panel__radio"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </div>
     </aside>
   );
 };

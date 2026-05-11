@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const path = require('path');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const notFoundMiddleware = require('./middleware/notFoundMiddleware');
 
@@ -12,7 +13,9 @@ const orderRoutes = require('./routes/orderRoutes');
 const accountRoutes = require('./routes/accountRoutes');
 const wishlistRoutes = require('./routes/wishlistRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
-const bannerRoutes = require('./routes/bannerRoutes');
+const bannerRoutes  = require('./routes/bannerRoutes');
+const couponRoutes  = require('./routes/couponRoutes');
+const reviewRoutes  = require('./routes/reviewRoutes');
 
 const app = express();
 
@@ -52,9 +55,24 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      'img-src': ["'self'", 'data:', 'https:', 'http:'],
+      'default-src': ["'self'", 'http:', 'https:'],
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(morgan('dev'));
 app.use(express.json());
+
+// Serve committed static images — accessible at /images/*
+app.use('/images', express.static(path.join(__dirname, '../public/images'), {
+  maxAge: '7d',
+  etag: true,
+}));
 
 
 // Health Check Endpoint
@@ -74,6 +92,8 @@ app.use('/api/v1/cart', cartRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/account', accountRoutes);
 app.use('/api/v1/wishlist', wishlistRoutes);
+app.use('/api/v1/coupons', couponRoutes);
+app.use('/api/v1/products/:productId/reviews', reviewRoutes);
 
 // Error Handling Middleware
 app.use(notFoundMiddleware);

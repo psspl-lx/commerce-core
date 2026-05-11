@@ -81,6 +81,35 @@
   color: #FFFFFF;
 }
 
+.product-card__badge--discount {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+}
+
+/* Sold out state */
+.product-card--soldout .product-card__img {
+  filter: grayscale(60%);
+}
+
+.product-card__soldout-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-raised);
+}
+
+.product-card__soldout-overlay span {
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 6px 14px;
+}
+
 /* ── Wishlist button (top-right on hover) ── */
 .product-card__wishlist-btn {
   position: absolute;

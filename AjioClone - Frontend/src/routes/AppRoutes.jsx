@@ -15,6 +15,9 @@ import AddressBook from '../pages/AddressBook';
 import MyOrders from '../pages/MyOrders';
 import OrderDetail from '../pages/OrderDetail';
 import Wishlist from '../pages/Wishlist';
+import Sale from '../pages/Sale';
+import CategoryLanding from '../pages/CategoryLanding';
+import Brands from '../pages/Brands';
 import NotFound from '../pages/NotFound';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
@@ -29,6 +32,9 @@ function AppRoutes() {
       <Route path={ROUTES.REGISTER} element={<Navigate to={ROUTES.LOGIN} replace />} />
       <Route path={ROUTES.PRODUCTS} element={<ProductList />} />
       <Route path="/products/:slug" element={<ProductDetails />} />
+      <Route path="/sale" element={<Sale />} />
+      <Route path="/shop/:categorySlug" element={<CategoryLanding />} />
+      <Route path="/brands" element={<Brands />} />
 
       {/* Static / Legal Pages */}
       <Route path={ROUTES.TERMS} element={<TermsAndConditions />} />

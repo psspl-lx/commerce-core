@@ -1,10 +1,48 @@
-# CLAUDE.md — CommerceCore: Global Development Governance
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+---
+
+# CommerceCore: Global Development Governance
 
 > **Scope:** Governs BOTH repositories in this workspace.
 > - **Frontend:** `AjioClone - Frontend/` → `commerce-core-web` (React 19 + Vite)
 > - **Backend:** `AjioClone-Backend/` → `commerce-core-api` (Node.js + Express 5 + PostgreSQL)
 >
 > Every Claude Code session MUST read and follow all rules here before writing any code.
+
+---
+
+## 0. Development Commands
+
+### Frontend (`AjioClone - Frontend/`)
+
+```bash
+npm run dev        # start Vite dev server on http://localhost:5173
+npm run build      # production build → dist/
+npm run preview    # preview production build
+npm run lint       # ESLint
+```
+
+### Backend (`AjioClone-Backend/`)
+
+```bash
+npm run dev        # start with nodemon (auto-restart on file change)
+npm start          # production start (node src/server.js)
+```
+
+### Database Migrations
+
+Migrations live in `AjioClone-Backend/src/migrations/` and are plain SQL files run **manually** in order against PostgreSQL:
+
+```bash
+psql -U <DB_USER> -d commerce_core_db -f src/migrations/001_create_users_table.sql
+psql -U <DB_USER> -d commerce_core_db -f src/migrations/002_add_mobile_auth.sql
+# ... run each file in numeric order
+```
+
+> No test runner is configured in this project.
 
 ---
 
@@ -81,7 +119,7 @@ src/
 ### API Service Rules
 
 - **ALL** API calls MUST go through `src/services/api.js` only
-- Axios base URL from `import.meta.env.VITE_API_BASE_URL` — **never** hardcode URLs
+- Axios base URL from `import.meta.env.VITE_API_URL` — **never** hardcode URLs
 - **NEVER** call `fetch()` or `axios` directly inside components
 - JWT tokens attached via Axios request interceptors only
 - Handle 401 centrally in interceptor (auto-logout + redirect to `/login`)
@@ -99,7 +137,7 @@ src/
 - **NEVER** commit `.env` — always maintain `.env.example`
 - Required:
   ```
-  VITE_API_BASE_URL=http://localhost:5000/api
+  VITE_API_URL=http://localhost:5000
   ```
 
 ### Routing Rules
@@ -360,6 +398,15 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 | GET    | /api/v1/orders              | Yes  | Get user orders          |
 | GET    | /api/v1/categories          | No   | List all categories      |
 | GET    | /api/v1/banners             | No   | List active banners      |
+| GET    | /api/v1/wishlist            | Yes  | Get user wishlist        |
+| POST   | /api/v1/wishlist            | Yes  | Add item to wishlist     |
+| DELETE | /api/v1/wishlist/:id        | Yes  | Remove wishlist item     |
+| GET    | /api/v1/account/profile     | Yes  | Get user profile         |
+| PUT    | /api/v1/account/profile     | Yes  | Update user profile      |
+| GET    | /api/v1/account/addresses   | Yes  | List user addresses      |
+| POST   | /api/v1/account/addresses   | Yes  | Add address              |
+| PUT    | /api/v1/account/addresses/:id | Yes | Update address          |
+| DELETE | /api/v1/account/addresses/:id | Yes | Delete address          |
 | GET    | /api/health                 | No   | Health check             |
 
 ### Standard Response Format (MANDATORY for ALL endpoints)
@@ -672,6 +719,8 @@ refactor: extract auth logic to service layer
 | Banners        | components/BannerCarousel.jsx     | bannerController.js         | banners                |
 | Search         | components/SearchBar.jsx          | productController (params)  | -                      |
 | Filter         | components/FilterPanel.jsx        | productController (params)  | -                      |
+| Wishlist       | pages/Wishlist.jsx, context/WishlistContext.jsx | wishlistRoutes.js | — (wishlistModel.js) |
+| Account        | pages/Profile.jsx, pages/AddressBook.jsx, components/AccountLayout.jsx | accountRoutes.js | users |
 | Rating         | components/RatingBadge.jsx        | products table columns      | products               |
 | Pricing        | components/PriceBadge.jsx         | products table columns      | products               |
 | Health Check   | -                                 | app.js GET /api/health      | -                      |
@@ -751,5 +800,5 @@ The authentication uses a **Mobile Number + OTP** flow (matching Ajio):
 
 ---
 
-*Last Updated: 2026-05-04 | Version: 1.4.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5174)*
+*Last Updated: 2026-05-11 | Version: 1.5.0 | Project: CommerceCore | Repo: commerce-core | DB: commerce_core_db | Backend: commerce-core-api (port 5000) | Frontend: commerce-core-web (port 5173)*
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" width="160" height="60">
+  <rect width="160" height="60" fill="#000000"/>
+  <text x="80" y="38" font-family="Arial,sans-serif" font-size="22" font-weight="900" fill="white" text-anchor="middle" letter-spacing="2">adidas</text>
+  <rect x="45" y="44" width="20" height="3" fill="white"/>
+  <rect x="70" y="44" width="20" height="3" fill="white"/>
+  <rect x="95" y="44" width="20" height="3" fill="white"/>
+</svg>

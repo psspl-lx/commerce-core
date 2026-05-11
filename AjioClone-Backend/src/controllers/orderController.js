@@ -54,4 +54,18 @@ const getOrder = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { getAddresses, addAddress, updateAddress, deleteAddress, placeOrder, getOrders, getOrder };
+const cancelOrder = async (req, res, next) => {
+  try {
+    const order = await orderService.cancelOrder(req.user.id, req.params.orderId);
+    return sendSuccess(res, 200, 'Order cancelled successfully', order);
+  } catch (err) { next(err); }
+};
+
+const createReturn = async (req, res, next) => {
+  try {
+    const result = await orderService.createReturn(req.user.id, req.params.orderId, req.body);
+    return sendSuccess(res, 201, 'Return request submitted', result);
+  } catch (err) { next(err); }
+};
+
+module.exports = { getAddresses, addAddress, updateAddress, deleteAddress, placeOrder, getOrders, getOrder, cancelOrder, createReturn };

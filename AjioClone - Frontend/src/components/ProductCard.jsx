@@ -4,29 +4,35 @@ import { ROUTES } from '../utils/constants';
 import { WishlistContext } from '../context/WishlistContext';
 import './ProductCard.css';
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
 function ProductCard({ product }) {
   const wishlistCtx = useContext(WishlistContext);
   const wishlisted  = wishlistCtx ? wishlistCtx.isWishlisted(product.id || product.product_id) : false;
   const {
-    slug,
-    id,
+    slug, id,
     name = 'Product Name',
     brand = 'BRAND',
     offer_price = 0,
-    base_price    = null,
-    actual_price  = null,         // legacy alias
+    base_price      = null,
+    actual_price    = null,
     discount_percent    = null,
-    discount_percentage = null,   // legacy alias
+    discount_percentage = null,
     rating = null,
     rating_count = null,
     primary_image = null,
-    image_url     = null,         // legacy alias
+    image_url     = null,
+    stock_qty     = null,
+    created_at    = null,
   } = product;
 
-  const imgSrc       = primary_image || image_url;
+  const imgSrc       = primary_image || image_url || 'http://localhost:5000/images/icons/no-image.svg';
   const crossedPrice = base_price || actual_price;
   const discPct      = discount_percent ?? discount_percentage;
   const detailUrl    = ROUTES.PRODUCT_DETAILS.replace(':slug', slug || id);
+
+  const isSoldOut = stock_qty !== null && Number(stock_qty) === 0;
+  const isNew = created_at && (Date.now() - new Date(created_at).getTime()) < SEVEN_DAYS_MS;
 
   const handleWishlist = (e) => {
     e.preventDefault();
@@ -34,20 +40,32 @@ function ProductCard({ product }) {
   };
 
   return (
-    <Link to={detailUrl} className="product-card" id={`product-card-${slug || id}`}>
+    <Link to={detailUrl} className={`product-card${isSoldOut ? ' product-card--soldout' : ''}`}>
       {/* ── Image ── */}
       <div className="product-card__img-wrap">
-        {imgSrc ? (
-          <img
-            className="product-card__img"
-            src={imgSrc}
-            alt={name}
-            loading="lazy"
-          />
-        ) : (
-          <div className="product-card__img-placeholder" aria-hidden="true">
-            NO IMAGE
+        <img
+          className="product-card__img"
+          src={imgSrc}
+          alt={name}
+          loading="lazy"
+          onError={(e) => { e.target.src = 'http://localhost:5000/images/icons/no-image.svg'; }}
+        />
+
+        {/* Sold out overlay */}
+        {isSoldOut && (
+          <div className="product-card__soldout-overlay" aria-label="Sold Out">
+            <span>SOLD OUT</span>
           </div>
+        )}
+
+        {/* New badge */}
+        {isNew && !isSoldOut && (
+          <span className="product-card__badge product-card__badge--new">NEW</span>
+        )}
+
+        {/* Discount badge */}
+        {discPct > 0 && !isNew && !isSoldOut && (
+          <span className="product-card__badge product-card__badge--discount">{Math.round(discPct)}% OFF</span>
         )}
 
         {/* Wishlist icon */}
@@ -55,7 +73,6 @@ function ProductCard({ product }) {
           className={`product-card__wishlist-btn${wishlisted ? ' wishlisted' : ''}`}
           onClick={handleWishlist}
           aria-label={wishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-          id={`wishlist-btn-${slug || id}`}
         >
           <svg
             className="product-card__wishlist-icon"
@@ -87,9 +104,7 @@ function ProductCard({ product }) {
             </span>
           )}
           {discPct > 0 && (
-            <span className="product-card__discount">
-              ({Math.round(discPct)}% OFF)
-            </span>
+            <span className="product-card__discount">({Math.round(discPct)}% OFF)</span>
           )}
         </div>
 
@@ -98,9 +113,7 @@ function ProductCard({ product }) {
             <span className="product-card__rating-star" aria-hidden="true">★</span>
             <span>{Number(rating).toFixed(1)}</span>
             {rating_count && (
-              <span className="product-card__rating-count">
-                | {Number(rating_count).toLocaleString('en-IN')}
-              </span>
+              <span className="product-card__rating-count">| {Number(rating_count).toLocaleString('en-IN')}</span>
             )}
           </div>
         )}

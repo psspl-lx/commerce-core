@@ -12,8 +12,10 @@ router.put('/addresses/:addressId',     orderController.updateAddress);
 router.delete('/addresses/:addressId',  orderController.deleteAddress);
 
 // Orders
-router.post('/',                        orderController.placeOrder);
-router.get('/',                         orderController.getOrders);
-router.get('/:orderId',                 orderController.getOrder);
+router.post('/',                            orderController.placeOrder);
+router.get('/',                             orderController.getOrders);
+router.get('/:orderId',                     orderController.getOrder);
+router.patch('/:orderId/cancel',            orderController.cancelOrder);
+router.post('/:orderId/returns',            orderController.createReturn);
 
 module.exports = router;

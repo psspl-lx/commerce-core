@@ -15,7 +15,7 @@ function WishlistCard({ item, onRemove, onMoveToCart, movingId }) {
       <button className="wl-heart active" onClick={() => onRemove(item.product_id)} title="Remove from wishlist">♥</button>
       <Link to={href} className="wl-img-link">
         <img
-          src={item.primary_image || 'https://via.placeholder.com/240x320?text=No+Image'}
+          src={item.primary_image || 'http://localhost:5000/images/icons/no-image.svg'}
           alt={item.name}
           className="wl-img"
         />

@@ -6,7 +6,7 @@ const useProducts = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts]       = useState([]);
-  const [filterOptions, setFilterOptions] = useState({ brands: [], sizes: [], priceRange: { min: 0, max: 10000 } });
+  const [filterOptions, setFilterOptions] = useState({ brands: [], sizes: [], colors: [], priceRange: { min: 0, max: 10000 } });
   const [pagination, setPagination]   = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState(null);
@@ -22,6 +22,9 @@ const useProducts = () => {
     search:    getParam('search'),
     page:      parseInt(getParam('page', '1'), 10),
     in_stock:  getParam('in_stock'),
+    color:     getParam('color'),
+    discount:  getParam('discount'),
+    grid:      parseInt(getParam('grid', '4'), 10),
   };
 
   const loadProducts = useCallback(async () => {
@@ -36,6 +39,8 @@ const useProducts = () => {
       if (activeFilters.sort)      params.sort       = activeFilters.sort;
       if (activeFilters.search)    params.search     = activeFilters.search;
       if (activeFilters.in_stock)  params.in_stock   = activeFilters.in_stock;
+      if (activeFilters.color)     params.color      = activeFilters.color;
+      if (activeFilters.discount)  params.discount   = activeFilters.discount;
       params.page  = activeFilters.page;
       params.limit = 20;
 
@@ -52,7 +57,7 @@ const useProducts = () => {
   const loadFilters = useCallback(async () => {
     try {
       const res = await fetchProductFilters(activeFilters.category);
-      setFilterOptions(res.data.data || { brands: [], sizes: [], priceRange: { min: 0, max: 10000 } });
+      setFilterOptions(res.data.data || { brands: [], sizes: [], colors: [], priceRange: { min: 0, max: 10000 } });
     } catch {
       // non-critical; filters just won't render
     }

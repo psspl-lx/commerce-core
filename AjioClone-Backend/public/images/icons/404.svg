@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="none"/>
+  <text x="200" y="160" font-family="Arial Black,sans-serif" font-size="100" font-weight="900" fill="#EBEBEB" text-anchor="middle">404</text>
+  <text x="200" y="210" font-family="Arial,sans-serif" font-size="18" fill="#999999" text-anchor="middle">Page not found</text>
+  <text x="200" y="235" font-family="Arial,sans-serif" font-size="13" fill="#BBBBBB" text-anchor="middle">The page you're looking for doesn't exist.</text>
+</svg>

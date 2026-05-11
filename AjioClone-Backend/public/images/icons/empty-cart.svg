@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280">
+  <rect width="300" height="280" fill="none"/>
+  <path d="M30 40 L50 40 L80 160 L240 160 L260 80 L70 80" fill="none" stroke="#CCCCCC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="110" cy="190" r="18" fill="none" stroke="#CCCCCC" stroke-width="5"/>
+  <circle cx="200" cy="190" r="18" fill="none" stroke="#CCCCCC" stroke-width="5"/>
+  <circle cx="30" cy="40" r="8" fill="#CCCCCC"/>
+  <text x="150" y="240" font-family="Arial,sans-serif" font-size="16" fill="#999999" text-anchor="middle" font-weight="600">Your bag is empty</text>
+  <text x="150" y="262" font-family="Arial,sans-serif" font-size="12" fill="#BBBBBB" text-anchor="middle">Add items to get started</text>
+</svg>

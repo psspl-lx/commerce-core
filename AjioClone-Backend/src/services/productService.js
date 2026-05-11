@@ -17,6 +17,8 @@ const listProducts = async (query) => {
     sort:      query.sort      || 'relevance',
     search:    query.search    || null,
     inStock:   query.in_stock  || null,
+    color:     query.color     || null,
+    discount:  query.discount  !== undefined ? query.discount : null,
   });
 
   return {
